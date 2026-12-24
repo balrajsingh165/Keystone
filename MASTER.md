@@ -1,13 +1,13 @@
-# MASTER.md — AI Code Guardrails
+# MASTER.md — Keystone (AI Code Guardrails)
 
 > The single source of truth for the shared AI rulebook, skills, sync tool, pipeline gate, evaluation set, governance and rollout. Every other file in the project is generated from this one.
 
 | Field | Value |
 |---|---|
-| Version | 0.1.0 |
+| Version | 0.2.0 |
 | Status | Draft for pilot |
 | Owner | `{{PLATFORM_LEAD}}` |
-| Applies to | React, Java and Python teams at `{{ORG_NAME}}` |
+| Applies to | Every team at `{{ORG_NAME}}`: full packs for Java, React, Python, Go, Node.js and Rust; a generic pack for any other language |
 | Last reviewed | 2026-12-25 |
 
 ---
@@ -43,7 +43,7 @@
 
 ### 0.1 What this file is
 
-MASTER.md describes one internal platform, **AI Code Guardrails**. It holds:
+MASTER.md describes one internal platform, **Keystone** (AI Code Guardrails). It holds:
 
 - the full text of every rule the AI coding tools must follow;
 - the full text of every skill;
@@ -77,7 +77,7 @@ An agent regenerating the project MUST follow these steps in order.
 Paste this into the AI coding tool, with MASTER.md attached or present in the repository root.
 
 ```text
-You are regenerating the ai-rulebook repository from MASTER.md.
+You are regenerating the keystone repository from MASTER.md.
 
 Follow section 0.3 of MASTER.md exactly.
 - MASTER.md is the only source of truth. Do not add rules, skills or
@@ -100,13 +100,13 @@ For a partial regeneration, add one line, for example: `Regenerate only the Java
 | Order | Source section | Generated output |
 |---|---|---|
 | 1 | 4.3 | Empty repository tree, `README.md`, `CODEOWNERS` |
-| 2 | 5 | `schema/rule.schema.json`, `schema/rulebook-config.schema.json` |
-| 3 | 6 | `rules/core.yaml`, `rules/java.yaml`, `rules/react.yaml`, `rules/python.yaml` |
+| 2 | 5 | `schema/rule.schema.json`, `schema/keystone-config.schema.json` |
+| 3 | 6 | `rules/core.yaml` and one `rules/<stack>.yaml` per full pack |
 | 4 | 7 | `templates/AGENTS.md.tmpl`, `templates/CLAUDE.md.tmpl`, `templates/copilot-instructions.md.tmpl`, `templates/cursor-rule.mdc.tmpl` |
-| 5 | 8 | `examples/java/*`, `examples/react/*`, `examples/python/*` |
+| 5 | 8 | `examples/<stack>/*` for every full pack |
 | 6 | 9 | `skills/<skill-name>/SKILL.md` for every skill |
-| 7 | 10 | `tools/rulebook/` (the CLI) and its tests |
-| 8 | 11 | `gate/semgrep/*.yaml`, `gate/archunit/*`, `gate/eslint/*`, `gate/ruff/*`, `gate/pipeline/*` |
+| 7 | 10 | `tools/keystone/` (the CLI) and its tests |
+| 8 | 11 | `gate/semgrep/*.yaml`, `gate/archunit/*`, `gate/eslint/*`, `gate/ruff/*`, `gate/golangci/*`, `gate/clippy/*`, `gate/pipeline/*`, `gate/scripts/*` |
 | 9 | 12 | `evals/tasks/<stack>/*.yaml`, `evals/run.md`, `evals/report.tmpl.md` |
 | 10 | 13 | `templates/SPEC.md`, `templates/PULL_REQUEST_TEMPLATE.md` |
 | 11 | 14–18 | `docs/governance.md`, `docs/security.md`, `docs/metrics.md`, `docs/rollout.md`, `docs/risks.md` |
@@ -123,7 +123,7 @@ For a partial regeneration, add one line, for example: `Regenerate only the Java
 
 ## 1. Parameters
 
-Fill these in before the first regeneration.
+Fill these in before the first regeneration. `AI_TOOLS`, `SCM`, `CI` and the gate mode are organisation defaults: each repository can change or switch off any of them in its own `keystone.yaml` (section 10.13).
 
 ### 1.1 Organisation and tooling
 
@@ -131,14 +131,15 @@ Fill these in before the first regeneration.
 |---|---|---|---|
 | `ORG_NAME` | HDFC | Yes | Used in text only |
 | `ORG_SLUG` | hdfc | Yes | Used in package names and paths |
-| `PLATFORM_NAME` | AI Code Guardrails | No | |
+| `PLATFORM_NAME` | Keystone | No | |
 | `PLATFORM_LEAD` | @platform-lead *(placeholder handle, name TBD)* | Yes | A named person |
-| `RULEBOOK_REPO` | ai-rulebook | No | Central repository name |
+| `RULEBOOK_REPO` | keystone | No | Central repository name |
 | `AI_TOOLS` | copilot, claude-code, cursor, codex | **Yes** | Any of: `copilot`, `claude-code`, `cursor`, `codex`. Decides which files the sync tool writes |
 | `SCM` | GitHub | **Yes** | GitHub, GitLab, Bitbucket or Azure Repos. Decides PR automation and CODEOWNERS syntax |
 | `CI` | Jenkins | **Yes** | Jenkins, GitLab CI, GitHub Actions or Azure DevOps. Decides pipeline file format |
 | `STATIC_ANALYSIS` | SonarQube *(assumption)* | No | Used for duplication and coverage on new code |
 | `SECRET_SCANNER` | gitleaks *(assumption)* | No | |
+| `DEFAULT_GATE_MODE` | observe | No | Starting mode for a new repository; each repository sets its own, section 10.13 |
 | `INFOSEC_CONTACT` | @infosec-reviewer *(placeholder handle, name TBD)* | Yes | Signs off section 15 and the security rules |
 
 ### 1.2 Stack defaults
@@ -153,24 +154,31 @@ Fill these in before the first regeneration.
 | `SHARED_API_DIR` | `src/shared/api` | The only place allowed to make HTTP calls in React |
 | `PYTHON_VERSION` | 3.11 *(assumption)* | |
 | `PYTHON_FRAMEWORK` | FastAPI with Pydantic v2 *(assumption)* | |
+| `GO_VERSION` | 1.24 *(assumption)* | |
+| `GO_FRAMEWORK` | `net/http` with `chi` *(assumption)* | |
+| `NODE_VERSION` | 22 LTS with TypeScript *(assumption)* | Backend services |
+| `NODE_FRAMEWORK` | Express 5 *(assumption)* | |
+| `RUST_VERSION` | stable, 2024 edition *(assumption)* | |
+| `RUST_FRAMEWORK` | `axum` on `tokio` *(assumption)* | |
 | `TRACE_STANDARD` | OpenTelemetry, W3C `traceparent` header | |
 
 ### 1.3 Thresholds
 
 | Key | Value | Used by |
 |---|---|---|
-| `MAX_CORE_RULES` | 25 | Rule cap, section 5.6 |
+| `MAX_CORE_RULES` | 35 | Rule cap, section 5.6 |
 | `MAX_STACK_RULES` | 20 | Rule cap |
 | `MAX_REPO_SECTION_LINES` | 60 | Repo-specific text cap |
 | `MAX_FUNCTION_LINES` | 40 | CORE-013 |
 | `MAX_COMPONENT_LINES` | 150 | REACT-007 |
 | `MAX_COMPLEXITY` | 10 | CORE-013 |
+| `MAX_NESTING_DEPTH` | 3 | CORE-013 |
 | `PR_WARN_LINES` | 400 | CORE-016 |
 | `PR_BLOCK_LINES` | 800 | CORE-016 |
 | `MIN_NEW_CODE_COVERAGE` | 80% | CORE-007 |
 | `MAX_NEW_CODE_DUPLICATION` | 3% | CORE-002 |
 | `WAIVER_MAX_DAYS` | 30 | Section 11.6 |
-| `GATE_MODE` | observe | observe → warn → block, section 11.5 |
+| `GATE_MODE` | observe | Default for `DEFAULT_GATE_MODE`; observe → warn → block, section 11.5 |
 
 ---
 
@@ -198,6 +206,9 @@ This is an industry-wide pattern, not a local failing. GitClear's 2026 Maintaina
 3. A new rule can reach every repository within one sprint.
 4. Every rule can be traced to the incident or review comment that caused it.
 5. The effect of the rulebook is measured with before-and-after numbers.
+6. Code is simple, bounded and readable, held to adapted NASA "Power of Ten" rules.
+7. An AI understands a repository from its docstring index, without reading the whole codebase.
+8. It works for any repository: a full pack for each main stack and a generic pack for everything else.
 
 ### 2.3 Non-goals
 
@@ -232,6 +243,9 @@ These targets are proposals. Calibrate them after the baseline weeks.
 8. **One source.** Everything is generated from this file.
 9. **Tool-neutral.** Rules are plain Markdown and YAML. Only the sync tool knows about specific AI tools.
 10. **Humans stay accountable.** The person who raises the PR owns the code, whoever typed it.
+11. **Simple and bounded.** Code follows the NASA/JPL "Power of Ten" rules, adapted for managed languages: simple control flow, bounded loops and memory, small functions, checked inputs and results, smallest scope, no metaprogramming, zero warnings.
+12. **Docstrings are the map.** Code carries docstrings, not comments. The docstrings form an index that the AI reads instead of the source.
+13. **Everything can be switched off, visibly.** Every feature has a skip flag with a stated reason. Security controls are the only exception.
 
 ---
 
@@ -241,9 +255,9 @@ These targets are proposals. Calibrate them after the baseline weeks.
 
 | # | Component | What it does | Owner |
 |---|---|---|---|
-| 1 | Central rulebook repository | Holds rules, skills, examples, templates, gate configs, evals | Platform team |
-| 2 | Sync tool (`rulebook` CLI) | Renders the right files into each team repository and opens update PRs | Platform team |
-| 3 | Team repository files | `rulebook.yaml`, `.rulebook/repo.md`, generated instruction files and skill folders | Product team owns the first two; the rest are generated |
+| 1 | Central Keystone repository | Holds rules, skills, examples, templates, gate configs, evals | Platform team |
+| 2 | Sync tool (`keystone` CLI) | Renders the right files into each team repository and opens update PRs | Platform team |
+| 3 | Team repository files | `keystone.yaml`, `.keystone/repo.md`, generated instruction files and skill folders | Product team owns the first two; the rest are generated |
 | 4 | AI coding tools | Read the instruction files at session start and load skills on demand | Each developer |
 | 5 | Pipeline gate | Runs checks mapped to rule IDs on every PR | Platform team defines; product team runs |
 | 6 | Evaluation set | Benchmark tasks that measure whether a rule changes AI output | Stack owners |
@@ -253,7 +267,7 @@ These targets are proposals. Calibrate them after the baseline weeks.
 
 ```mermaid
 flowchart TD
-    M[MASTER.md] -->|regenerate| R[Central rulebook repo]
+    M[MASTER.md] -->|regenerate| R[Central Keystone repo]
     R -->|release vX.Y.Z| S[Sync tool]
     S -->|update PR| T[Team repositories]
     T -->|instruction files and skills| A[AI coding tools]
@@ -268,7 +282,7 @@ flowchart TD
 ### 4.3 Central repository tree
 
 ```text
-ai-rulebook/
+keystone/
 ├── MASTER.md                      # this file
 ├── README.md
 ├── CHANGELOG.md
@@ -276,12 +290,15 @@ ai-rulebook/
 ├── VERSION
 ├── schema/
 │   ├── rule.schema.json
-│   └── rulebook-config.schema.json
+│   └── keystone-config.schema.json
 ├── rules/
 │   ├── core.yaml
 │   ├── java.yaml
 │   ├── react.yaml
-│   └── python.yaml
+│   ├── python.yaml
+│   ├── go.yaml
+│   ├── node.yaml
+│   └── rust.yaml
 ├── templates/
 │   ├── AGENTS.md.tmpl
 │   ├── CLAUDE.md.tmpl
@@ -292,7 +309,10 @@ ai-rulebook/
 ├── examples/
 │   ├── java/
 │   ├── react/
-│   └── python/
+│   ├── python/
+│   ├── go/
+│   ├── node/
+│   └── rust/
 ├── skills/
 │   ├── review-my-code/SKILL.md
 │   ├── write-spec/SKILL.md
@@ -300,17 +320,24 @@ ai-rulebook/
 │   ├── debug-issue/SKILL.md
 │   ├── create-java-api/SKILL.md
 │   ├── create-react-screen/SKILL.md
-│   └── create-python-service/SKILL.md
+│   ├── create-python-service/SKILL.md
+│   ├── create-go-service/SKILL.md
+│   ├── create-node-api/SKILL.md
+│   └── create-rust-service/SKILL.md
 ├── tools/
-│   └── rulebook/                  # the CLI and its tests
+│   └── keystone/                  # the CLI and its tests
 ├── gate/
 │   ├── semgrep/
 │   ├── archunit/
 │   ├── eslint/
 │   ├── ruff/
+│   ├── golangci/
+│   ├── clippy/
+│   ├── scripts/
 │   └── pipeline/
 ├── evals/
-│   ├── tasks/{java,react,python}/
+│   ├── tasks/{java,react,python,go,node,rust}/
+│   ├── fixtures/{java-service,react-app,python-service,go-service,node-service,rust-service}/
 │   ├── run.md
 │   └── report.tmpl.md
 └── docs/
@@ -325,12 +352,14 @@ ai-rulebook/
 
 | File | Written by | Purpose |
 |---|---|---|
-| `rulebook.yaml` | Product team | States the stack, tools, rulebook version and commands |
-| `.rulebook/repo.md` | Product team | Up to `MAX_REPO_SECTION_LINES` lines of repo-specific rules and context |
+| `keystone.yaml` | Product team | States the stack, tools, rulebook version and commands |
+| `.keystone/repo.md` | Product team | Up to `MAX_REPO_SECTION_LINES` lines of repo-specific rules and context |
 | `AGENTS.md` | Sync tool | The assembled rules: core, stack pack, repo section |
 | Tool-specific instruction files | Sync tool | See section 7.5 |
-| Skill folders | Sync tool | A canonical copy in `.rulebook/skills/` plus one copy per AI tool in use, see section 7.5 |
-| `.rulebook/examples/` | Sync tool | Golden examples for the repository's stack, section 8 |
+| Skill folders | Sync tool | A canonical copy in `.keystone/skills/` plus one copy per AI tool in use, see section 7.5 |
+| `.keystone/examples/` | Sync tool | Golden examples for the repository's stack, section 8 |
+| `.keystone/index.md` | `keystone index` | The docstring index the AI reads instead of the source, section 10.12 |
+| `Jenkinsfile.keystone` or `.github/workflows/keystone-gate.yml` | Sync tool | The gate pipeline for the repository's `ci`, section 11 |
 | `.github/PULL_REQUEST_TEMPLATE.md` or SCM equivalent | Sync tool | Section 13.2 |
 | `docs/specs/` | Product team | One spec per non-trivial change, section 13.1 |
 
@@ -340,7 +369,7 @@ ai-rulebook/
 
 ### 5.1 Rule schema
 
-Every rule is one YAML entry. `tools/rulebook lint` rejects a rule that breaks the schema.
+Every rule is one YAML entry. `tools/keystone lint` rejects a rule that breaks the schema.
 
 ```yaml
 - id: CORE-004                      # required, unique, never reused
@@ -359,7 +388,8 @@ Every rule is one YAML entry. `tools/rulebook lint` rejects a rule that breaks t
   enforcement:                      # required for must
     - type: semgrep
       ref: gate/semgrep/core-004-no-pii-in-logs.yaml
-  applies_to: [java, react, python] # required
+  group: base                       # base | nasa | docstrings | readability | performance; used by skip flags
+  applies_to: [java, react, python, go, node, rust, generic] # required
   status: active                    # proposed | trial | active | retired
   since: 0.1.0
   review_by: 2027-03-31
@@ -379,12 +409,12 @@ Every rule is one YAML entry. `tools/rulebook lint` rejects a rule that breaks t
 |---|---|---|---|
 | 1. Bank-wide core | `rules/core.yaml` | `MAX_CORE_RULES` rules | Platform lead, with InfoSec for security rules |
 | 2. Stack pack | `rules/<stack>.yaml` | `MAX_STACK_RULES` rules | Stack owner |
-| 3. Repository | `.rulebook/repo.md` | `MAX_REPO_SECTION_LINES` lines | Product team |
+| 3. Repository | `.keystone/repo.md` | `MAX_REPO_SECTION_LINES` lines | Product team |
 | 4. Folder | A nested `AGENTS.md` written by the product team | 30 lines | Product team |
 
 Precedence, most specific first: folder → repository → stack → core. AI tools apply the instruction file nearest the code being edited.
 
-**Exception:** a rule with `overridable: false` cannot be weakened by any lower layer. The gate enforces it regardless of what any instruction file says, and `rulebook check` fails if a repo or folder file contradicts it.
+**Exception:** a rule with `overridable: false` cannot be weakened by any lower layer. The gate enforces it regardless of what any instruction file says, and `keystone check` fails if a repo or folder file contradicts it.
 
 ### 5.4 Rule lifecycle
 
@@ -434,18 +464,32 @@ Rule text in these tables is canonical. Copy it verbatim into `rules/*.yaml`. Th
 | CORE-010 | Must | Use parameterised queries only. Never build SQL by joining strings. | Semgrep; static analysis |
 | CORE-011 | Must | Use the shared logger. Every log line on a request path carries the trace ID. No `System.out`, `print` or `console.log`. | Linter |
 | CORE-012 | Must | Never hold money in a floating-point type. Use a decimal type and state the currency. | Semgrep |
-| CORE-013 | Should | Keep functions under `MAX_FUNCTION_LINES` lines and cyclomatic complexity under `MAX_COMPLEXITY`. | Linter warning |
+| CORE-013 | Must | Keep functions under `MAX_FUNCTION_LINES` lines, cyclomatic complexity under `MAX_COMPLEXITY` and nesting under `MAX_NESTING_DEPTH` levels. | Linter |
 | CORE-014 | Should | If the requirement is unclear, stop and ask. Do not guess. List every assumption in the PR. | Reviewer |
 | CORE-015 | Must | Do not say tests, lint or build passed unless you ran them. Show the real output. | CI re-runs everything; CI is the source of truth |
 | CORE-016 | Should | Keep a PR under `PR_WARN_LINES` changed lines, not counting generated files and lockfiles. Split larger work. | Gate warns at `PR_WARN_LINES`, blocks at `PR_BLOCK_LINES` |
-| CORE-017 | Should | Give each public function, class and endpoint a one-line comment that says why it exists. Do not leave commented-out code. | Linter where available; reviewer |
 | CORE-018 | Must | Do not leave TODOs, placeholders, stubbed logic or hard-coded sample data in production code paths. | Semgrep on the diff |
-| CORE-019 | Must | Do not edit generated files, lockfiles by hand, pipeline config, security config or AI instruction files unless the task is explicitly about them. | CODEOWNERS path protection; `rulebook check` |
+| CORE-019 | Must | Do not edit generated files, lockfiles by hand, pipeline config, security config or AI instruction files unless the task is explicitly about them. | CODEOWNERS path protection; `keystone check` |
 | CORE-020 | Should | Follow the patterns already used in the module you are editing. If local code conflicts with this rulebook, follow the rulebook for new code and say so in the PR. | Reviewer |
 | CORE-021 | Must | Keep API, message and database changes backward compatible. A breaking change needs a new version and a migration plan. | Contract diff; migration review |
 | CORE-022 | Should | Switch behaviour with configuration or a feature flag, not by commenting code in and out. | Reviewer |
 | CORE-023 | Must | Set a timeout on every outbound call: HTTP, database and queue. Never retry without a limit. | Semgrep; linter |
 | CORE-024 | Should | Fill in every section of the PR template: what, why, risk, rollback, test evidence and AI use. | Gate checks that sections are not empty |
+| CORE-025 | Must | Give every module, class and public function a docstring that says what it does and why it exists. Write no other comments: no inline comments and no commented-out code. | `keystone audit`; linters |
+| CORE-026 | Must | Before opening source files, read `.keystone/index.md` and open only the files you must read or edit. Run `keystone index` after changing a docstring or public signature. | `keystone check` (index freshness) |
+| CORE-027 | Must | Keep control flow simple: no recursion, no goto or labelled jumps, and no exceptions for normal control flow. | Semgrep; reviewer |
+| CORE-028 | Must | Give every loop and retry a fixed upper bound. No `while True`, `while (true)` or `for (;;)` outside the application's single event loop. | Semgrep |
+| CORE-029 | Must | Bound every collection, cache, queue and query result. Page database reads and stream large files; never load an unbounded result into memory. | Semgrep; reviewer |
+| CORE-030 | Must | Check inputs and preconditions at the start of every public function and fail fast with a typed error. Never ignore a returned error, status or promise. | Linters; Semgrep |
+| CORE-031 | Must | Declare data in the smallest scope and make it immutable by default. No mutable global or module-level state. | Linters |
+| CORE-032 | Must | Do not use reflection, dynamic code generation, monkey-patching or runtime metaprogramming in application code. | Semgrep |
+| CORE-033 | Must | Build with every compiler and linter warning enabled. New code adds zero warnings, and no suppression without a linked ticket. | Gate G3 |
+| CORE-034 | Should | Name things with full words that say what they hold or do. No abbreviations except well-known ones such as id, url and http. | Reviewer |
+| CORE-035 | Should | Do the cheapest correct thing: no queries or network calls inside loops, no repeated work that can be done once, and measure before optimising. | Semgrep; reviewer |
+
+CORE-017 ("one-line comment that says why it exists") is retired in 0.2.0 and replaced by CORE-025. Its ID is not reused.
+
+Rule groups: CORE-025 and CORE-026 are `docstrings`; CORE-013 and CORE-027 to CORE-033 are `nasa`; CORE-034 is `readability`; CORE-035 is `performance`; every other rule is `base`. A repository can skip a whole group (section 10.13).
 
 ### 6.2 Java rules
 
@@ -507,16 +551,74 @@ Rule text in these tables is canonical. Copy it verbatim into `rules/*.yaml`. Th
 | PY-014 | Should | Read configuration through one settings module. Do not read `os.environ` elsewhere. | Reviewer |
 | PY-015 | Should | Do not call blocking I/O from an `async` endpoint. | Reviewer |
 
-### 6.5 Rule counts
+### 6.5 Go rules
 
-| Pack | Rules | Must | Should | Cap |
+| ID | Sev | Rule text | Enforced by |
+|---|---|---|---|
+| GO-001 | Must | Return errors as the last value and check every one. Wrap with `fmt.Errorf("...: %w", err)`. Never discard an error with `_`. | golangci-lint `errcheck`, `wrapcheck` |
+| GO-002 | Must | Pass `context.Context` as the first parameter of every function that does I/O, and honour its deadline. | golangci-lint `contextcheck`, `noctx` |
+| GO-003 | Must | Make outbound HTTP calls through the shared client. Never use `http.Get`, `http.Post` or `http.DefaultClient`, which have no timeout. | Semgrep; golangci-lint `noctx` |
+| GO-004 | Must | Use placeholders for every SQL value. Never build SQL with `fmt.Sprintf` or `+`. | golangci-lint `gosec` |
+| GO-005 | Must | Do not panic in library or handler code. Return an error; only `main` may exit on a startup failure. | Semgrep |
+| GO-006 | Must | Start a goroutine only with a way to stop it and wait for it: a context and an `errgroup` or `WaitGroup`. Never start goroutines in an unbounded loop. | Reviewer; Semgrep |
+| GO-007 | Must | Log with the shared structured logger built on `log/slog`. No `fmt.Print*` or `log.Print*` in application code. | golangci-lint `forbidigo` |
+| GO-008 | Must | Hold money in the shared decimal type or integer minor units with the currency. Never `float32` or `float64`. | Semgrep |
+| GO-009 | Must | Write table-driven tests with `testing`, including failure cases. Unit tests make no network calls. | Coverage on new code |
+| GO-010 | Should | Keep packages small and named for what they provide. No packages named `util`, `common` or `helpers`. | golangci-lint `revive` |
+| GO-011 | Should | Accept interfaces and return concrete types. Define an interface where it is used, not where it is implemented. | Reviewer |
+| GO-012 | Must | Code passes `gofmt`, `go vet` and the shared `golangci-lint` configuration with zero findings. | golangci-lint |
+
+### 6.6 Node.js rules (backend services)
+
+| ID | Sev | Rule text | Enforced by |
+|---|---|---|---|
+| NODE-001 | Must | Use TypeScript in strict mode. No `any`, and no `@ts-ignore` or `@ts-expect-error` without a linked ticket. | `tsc`; ESLint |
+| NODE-002 | Must | Validate every request body, query, header and message with the shared schema library at the boundary before use. | Reviewer; Semgrep |
+| NODE-003 | Must | Await or return every promise. No floating promises and no `async` callbacks passed where the result is ignored. | ESLint `no-floating-promises`, `no-misused-promises` |
+| NODE-004 | Must | Make outbound HTTP calls through the shared client, which sets timeouts and bounded retries. Do not call `fetch` or `axios` directly. | ESLint restricted imports and globals |
+| NODE-005 | Must | Use the shared query builder or ORM with bound parameters. Never build SQL with template literals or `+`. | Semgrep |
+| NODE-006 | Must | Log with the shared structured logger. No `console.*`. | ESLint `no-console` |
+| NODE-007 | Must | Never block the event loop: no `*Sync` file, crypto or child-process calls on a request path. | ESLint `n/no-sync` |
+| NODE-008 | Must | Hold money as decimal strings or integer minor units with the currency, using the shared money module. Never `number`. | Semgrep |
+| NODE-009 | Must | Layer the code routes → services → repositories. Route handlers hold no business logic. | dependency-cruiser |
+| NODE-010 | Must | Write tests with the shared test runner, including failure cases. Unit tests make no network calls. | Coverage on new code |
+| NODE-011 | Should | Read configuration through one validated config module. Do not read `process.env` elsewhere. | ESLint `n/no-process-env` |
+| NODE-012 | Should | Use ES modules and named exports. No default exports. | ESLint `import/no-default-export` |
+
+### 6.7 Rust rules
+
+| ID | Sev | Rule text | Enforced by |
+|---|---|---|---|
+| RUST-001 | Must | No `unsafe` code. A crate that needs it is approved by the stack owner and isolates it in one module. | `#![forbid(unsafe_code)]`; Clippy |
+| RUST-002 | Must | Do not call `unwrap`, `expect` or `panic!` outside tests. Return a typed error through `Result` and the `?` operator. | Clippy `unwrap_used`, `expect_used`, `panic` |
+| RUST-003 | Should | Return typed errors from public functions. Do not return `Box<dyn Error>` or `anyhow::Error` from a library API. | Reviewer |
+| RUST-004 | Must | Make outbound HTTP calls through the shared client, which sets timeouts and bounded retries. | Semgrep |
+| RUST-005 | Must | Bind every SQL value as a parameter. Never build SQL with `format!`. | Semgrep |
+| RUST-006 | Must | Hold money in the shared decimal type or integer minor units with the currency. Never `f32` or `f64`. | Semgrep |
+| RUST-007 | Must | Log with `tracing` through the shared subscriber. No `println!`, `eprintln!` or `dbg!` in application code. | Clippy `print_stdout`, `print_stderr`, `dbg_macro` |
+| RUST-008 | Should | Never block inside `async` code. Use async I/O, and move blocking or CPU-heavy work to `spawn_blocking`. | Reviewer |
+| RUST-009 | Must | Code passes `cargo fmt --check` and `cargo clippy -- -D warnings` with the shared lint configuration. | Clippy |
+| RUST-010 | Must | Write unit tests beside the code and integration tests in `tests/`, including failure cases. Unit tests make no network calls. | Coverage on new code |
+| RUST-011 | Should | Borrow rather than clone; clone only where ownership is needed. Use `Rc<RefCell<_>>` or `Arc<Mutex<_>>` only for real shared mutation. | Clippy `redundant_clone`; reviewer |
+| RUST-012 | Should | Keep `pub` to what other crates need. Default to private and use `pub(crate)` inside the crate. | Reviewer |
+
+### 6.8 Generic pack
+
+A repository in any other language, or one that sets `stacks: [generic]`, receives the core rules only. Its gate runs the language-neutral stages: drift, secrets, `keystone audit`, Semgrep's generic rules, PR hygiene and human approval. Add a full pack when a team needs one.
+
+### 6.9 Rule counts
+
+| Pack | Rules (live) | Must | Should | Cap |
 |---|---|---|---|---|
-| Core | 24 | 17 | 7 | 25 |
+| Core | 34 (CORE-017 retired) | 27 | 7 | 35 |
 | Java | 15 | 11 | 4 | 20 |
 | React | 15 | 10 | 5 | 20 |
 | Python | 15 | 11 | 4 | 20 |
+| Go | 12 | 10 | 2 | 20 |
+| Node.js | 12 | 10 | 2 | 20 |
+| Rust | 12 | 8 | 4 | 20 |
 
-A repository's generated `AGENTS.md` therefore carries 39 rules (core plus one stack), which fits in about two pages.
+A single-stack repository's generated `AGENTS.md` carries at most 49 rules (core plus one stack) and stays under its 220-line cap.
 
 ---
 
@@ -530,8 +632,8 @@ The sync tool builds each repository's instruction file from these parts, in thi
 2. "How to work" steps;
 3. Must rules: core first, then the stack pack, in ID order;
 4. Should rules: core first, then the stack pack;
-5. the repository section, copied from `.rulebook/repo.md`;
-6. commands, from `rulebook.yaml`;
+5. the repository section, copied from `.keystone/repo.md`;
+6. commands, from `keystone.yaml`;
 7. skills, with one line each;
 8. pointer to the golden examples;
 9. "When you are unsure".
@@ -541,12 +643,13 @@ Rules for assembly:
 - Guide-severity rules are never rendered as text.
 - Retired and proposed rules are never rendered.
 - A rule listed in `overrides.disabled_rules` is left out only if its severity is Should and `overridable` is true.
-- The whole file MUST stay under 220 lines. `rulebook sync` fails if it does not.
+- A rule whose group is listed in `skip.rule_groups` is left out unless `overridable` is false (section 10.13).
+- The whole file MUST stay under 220 lines. `keystone sync` fails if it does not.
 
 ### 7.2 `AGENTS.md` template
 
 ````markdown
-<!-- GENERATED by ai-rulebook v{{RULEBOOK_VERSION}} · do not edit · source: MASTER.md · hash: {{CONTENT_HASH}} -->
+<!-- GENERATED by keystone v{{RULEBOOK_VERSION}} · do not edit · source: MASTER.md · hash: {{CONTENT_HASH}} -->
 # Working in {{REPO_NAME}}
 
 This file tells AI coding tools how to work in this repository. People follow the same rules.
@@ -555,10 +658,11 @@ This file tells AI coding tools how to work in this repository. People follow th
 
 1. Read the task. If it is unclear, ask before writing code.
 2. For anything larger than a small fix, write or update a spec in `docs/specs/` first. Use the `write-spec` skill.
-3. Search for existing code before writing new code.
-4. Make the smallest change that completes the task.
-5. Run the commands below and report their real output.
-6. Before raising a PR, run the `review-my-code` skill.
+3. Read `.keystone/index.md` first. It lists every module, class and public function with its docstring. Open a source file only to edit it or when the index is not enough.
+4. Search for existing code before writing new code.
+5. Make the smallest change that completes the task.
+6. Run the commands below and report their real output.
+7. Before raising a PR, run the `review-my-code` skill.
 
 ## Non-negotiable rules
 
@@ -590,7 +694,7 @@ Follow these unless you give a reason in the PR.
 
 ## Skills
 
-Load a skill only when the task matches it. Each lives in `.rulebook/skills/<name>/SKILL.md`.
+Load a skill only when the task matches it. Each lives in `.keystone/skills/<name>/SKILL.md`.
 
 {{#each SKILLS}}
 - `{{name}}`: {{description}}
@@ -598,7 +702,7 @@ Load a skill only when the task matches it. Each lives in `.rulebook/skills/<nam
 
 ## Examples
 
-Approved examples live in `.rulebook/examples/`. Before writing a new endpoint, screen or service, read the matching example and follow its shape.
+Approved examples live in `.keystone/examples/`. Before writing a new endpoint, screen or service, read the matching example and follow its shape.
 
 ## When you are unsure
 
@@ -608,7 +712,7 @@ Stop and ask. Say what you do not know. Do not invent an API, a field, a config 
 ### 7.3 `CLAUDE.md` template
 
 ```markdown
-<!-- GENERATED by ai-rulebook v{{RULEBOOK_VERSION}} · do not edit · source: MASTER.md · hash: {{CONTENT_HASH}} -->
+<!-- GENERATED by keystone v{{RULEBOOK_VERSION}} · do not edit · source: MASTER.md · hash: {{CONTENT_HASH}} -->
 @AGENTS.md
 ```
 
@@ -616,45 +720,45 @@ The import line keeps one set of rules for every tool. It works whether or not t
 
 ### 7.4 Optional tool-specific files
 
-Generate these only when `rulebook.yaml` asks for them. Each carries the header and a pointer; neither repeats the rules.
+Generate these only when `keystone.yaml` asks for them. Each carries the header and a pointer; neither repeats the rules.
 
 `.github/copilot-instructions.md`, written when `tools` includes `copilot` and `copilot_legacy_instructions: true`:
 
 ```markdown
-<!-- GENERATED by ai-rulebook v{{RULEBOOK_VERSION}} · do not edit · source: MASTER.md · hash: {{CONTENT_HASH}} -->
+<!-- GENERATED by keystone v{{RULEBOOK_VERSION}} · do not edit · source: MASTER.md · hash: {{CONTENT_HASH}} -->
 Follow every rule in `AGENTS.md` at the repository root. Treat the
 "Non-negotiable rules" section as mandatory.
 ```
 
-`.cursor/rules/rulebook.mdc`, written when `tools` includes `cursor` and `cursor_rule_file: true`:
+`.cursor/rules/keystone.mdc`, written when `tools` includes `cursor` and `cursor_rule_file: true`:
 
 ```markdown
 ---
 description: Organisation coding rules
 alwaysApply: true
 ---
-<!-- GENERATED by ai-rulebook v{{RULEBOOK_VERSION}} · do not edit · source: MASTER.md · hash: {{CONTENT_HASH}} -->
+<!-- GENERATED by keystone v{{RULEBOOK_VERSION}} · do not edit · source: MASTER.md · hash: {{CONTENT_HASH}} -->
 Follow every rule in `AGENTS.md` at the repository root. Treat the
 "Non-negotiable rules" section as mandatory.
 ```
 
 ### 7.5 Output paths per tool
 
-These paths live in one file, `tools/rulebook/targets.yaml`, so a change in a tool's behaviour is a one-line fix.
+These paths live in one file, `tools/keystone/targets.yaml`, so a change in a tool's behaviour is a one-line fix.
 
 | Tool key | Rules file | Skills folder |
 |---|---|---|
-| all | `AGENTS.md` | `.rulebook/skills/<name>/` (canonical copy) |
+| all | `AGENTS.md` | `.keystone/skills/<name>/` (canonical copy) |
 | `claude-code` | `CLAUDE.md` importing `AGENTS.md` | `.claude/skills/<name>/` |
 | `copilot` | `AGENTS.md`; optional `.github/copilot-instructions.md` | `.github/skills/<name>/` |
 | `codex` | `AGENTS.md` | `.agents/skills/<name>/` |
-| `cursor` | `AGENTS.md`; optional `.cursor/rules/rulebook.mdc` | **Confirm in current Cursor documentation.** Public guides disagree. Until confirmed, Cursor users rely on the canonical copy listed in `AGENTS.md` |
+| `cursor` | `AGENTS.md`; optional `.cursor/rules/keystone.mdc` | **Confirm in current Cursor documentation.** Public guides disagree. Until confirmed, Cursor users rely on the canonical copy listed in `AGENTS.md` |
 
-Golden examples are always written to `.rulebook/examples/<stack>/`.
+Golden examples are always written to `.keystone/examples/<stack>/`.
 
 Paths were checked against public guides in December 2026. AI tools change quickly: the platform team re-verifies this table against each tool's official documentation at every minor release.
 
-### 7.6 `.rulebook/repo.md` template
+### 7.6 `.keystone/repo.md` template
 
 Product teams write this file by hand. It is the only place for repository-specific rules.
 
@@ -688,7 +792,7 @@ and mobile apps, validates them and hands them to underwriting."
 
 - Each example is real code that compiles, passes the gate and has a test.
 - Each file is under 80 lines.
-- Each example starts with a comment listing the rule IDs it demonstrates.
+- Each example starts with a comment listing the rule IDs it demonstrates. That `Demonstrates:` line and `File:` lines are the only comments allowed in an example; everything else is explained by docstrings (CORE-025).
 - At most six examples per stack. More than that and the AI stops reading them.
 - Examples use synthetic data and the neutral `customerRef` identifier, never anything that looks like a real customer identifier.
 - The platform team runs the gate on `examples/` in the central repository's own pipeline. A failing example blocks a rulebook release.
@@ -711,6 +815,18 @@ and mobile apps, validates them and hands them to underwriting."
 | Python | `service-with-repository` | PY-006, 007; CORE-010 |
 | Python | `outbound-call` | PY-009; CORE-023 |
 | Python | `pytest-test` | PY-012; CORE-007 |
+| Go | `http-handler` | GO-001, 002, 007; CORE-025 |
+| Go | `outbound-call` | GO-003; CORE-023, 028 |
+| Go | `repository-query` | GO-004; CORE-010, 029 |
+| Go | `table-test` | GO-009; CORE-007 |
+| Node.js | `route-handler` | NODE-002, 009; CORE-025 |
+| Node.js | `outbound-call` | NODE-003, 004; CORE-023 |
+| Node.js | `repository-query` | NODE-005; CORE-010, 029 |
+| Node.js | `service-test` | NODE-010; CORE-007 |
+| Rust | `axum-handler` | RUST-002, 007; CORE-025 |
+| Rust | `outbound-call` | RUST-004; CORE-023, 028 |
+| Rust | `repository-query` | RUST-005; CORE-010, 029 |
+| Rust | `unit-test` | RUST-010; CORE-007 |
 
 Sections 8.3 to 8.5 give the first example of each stack in full. Generate the others to the same conventions; each must pass the gate before it is accepted.
 
@@ -887,6 +1003,9 @@ A skill never restates a rule. It refers to rules by ID.
 | `create-java-api` | Adding a REST endpoint in a Java service | Java | Java owner |
 | `create-react-screen` | Adding a screen or form | React | React owner |
 | `create-python-service` | Adding an endpoint or service in Python | Python | Python owner |
+| `create-go-service` | Adding a handler, service or job in Go | Go | Go owner |
+| `create-node-api` | Adding a route, service or job in a Node.js backend | Node.js | Node.js owner |
+| `create-rust-service` | Adding a handler, service or job in Rust | Rust | Rust owner |
 
 Build order: `review-my-code` first (it works on every stack and changes nobody's habits), then `write-spec` and `explain-change`, then the three create skills, then `debug-issue`.
 
@@ -902,7 +1021,7 @@ description: Use before raising a pull request, or when asked to review local ch
 
 ## Steps
 
-1. Find the change. Run `git diff --merge-base <default-branch>`, using the default branch named in `rulebook.yaml`. Read only the changed files and the code they call directly.
+1. Find the change. Run `git diff --merge-base <default-branch>`, using the default branch named in `keystone.yaml`. Read only the changed files and the code they call directly.
 2. Read the rules in `AGENTS.md`.
 3. Check every Must rule against the diff, one rule at a time. For each violation record the rule ID, file, line and the smallest fix.
 4. Check every Should rule the same way.
@@ -1054,7 +1173,7 @@ description: Use when adding a new REST endpoint to a Java Spring service. Build
 
 ## Before you start
 
-- Read `.rulebook/examples/java/rest-endpoint` and `exception-handling`.
+- Read `.keystone/examples/java/rest-endpoint` and `exception-handling`.
 - Check that a spec exists in `docs/specs/`. If not, use the `write-spec` skill first.
 
 ## Steps
@@ -1091,7 +1210,7 @@ description: Use when adding a new screen, page or form to a React application. 
 
 ## Before you start
 
-- Read `.rulebook/examples/react/form-screen` or `data-list-screen`, whichever is closer.
+- Read `.keystone/examples/react/form-screen` or `data-list-screen`, whichever is closer.
 - Check that a spec or design exists. If not, use the `write-spec` skill first.
 
 ## Steps
@@ -1127,7 +1246,7 @@ description: Use when adding a new endpoint, service function or background job 
 
 ## Before you start
 
-- Read `.rulebook/examples/python/api-endpoint` and `service-with-repository`.
+- Read `.keystone/examples/python/api-endpoint` and `service-with-repository`.
 - Check that a spec exists in `docs/specs/`. If not, use the `write-spec` skill first.
 
 ## Steps
@@ -1150,29 +1269,143 @@ description: Use when adding a new endpoint, service function or background job 
 - If the code handles customer data or money, stop and confirm the spec was marked critical.
 ````
 
+
+### 9.11 `create-go-service`
+
+````markdown
+---
+name: create-go-service
+description: Use when adding a new HTTP handler, service function or background job to a Go service. Builds the handler, service, repository and table-driven tests in the standard layers.
+---
+
+# Create a Go service
+
+## Before you start
+
+- Read `.keystone/examples/go/http-handler` and `repository-query`.
+- Read `.keystone/index.md` to find existing handlers, services and types.
+- Check that a spec exists in `docs/specs/`. If not, use the `write-spec` skill first.
+
+## Steps
+
+1. Search the index for an existing handler, service function or type that already does this (CORE-002).
+2. Write the request and response types with validation at the boundary (CORE-009).
+3. Write the service function. It takes `context.Context` first and returns an error last (GO-001, GO-002).
+4. Write the repository function with SQL placeholders (GO-004). Page every list query (CORE-029).
+5. Write the handler. It decodes, validates, calls the service and encodes. Nothing else.
+6. Make outbound calls through the shared client with a timeout and bounded retries (GO-003, CORE-023).
+7. Give every exported identifier a doc comment; write no other comments (CORE-025).
+8. Write table-driven tests: success, invalid input, not found and dependency failure (GO-009).
+9. Run `gofmt`, `go vet`, `golangci-lint run` and `go test ./...`. Report the real output.
+10. Run `keystone index`, then the `review-my-code` skill.
+
+## Limits
+
+- No new dependency (CORE-003).
+- No `panic`, no ignored errors, no `fmt.Print*` (GO-001, GO-005, GO-007).
+- If the code handles customer data or money, stop and confirm the spec was marked critical.
+````
+
+### 9.12 `create-node-api`
+
+````markdown
+---
+name: create-node-api
+description: Use when adding a new route, service function or background job to a Node.js TypeScript backend. Builds the route, schema, service, repository and tests in the standard layers.
+---
+
+# Create a Node.js API
+
+## Before you start
+
+- Read `.keystone/examples/node/route-handler` and `repository-query`.
+- Read `.keystone/index.md` to find existing routes, services and schemas.
+- Check that a spec exists in `docs/specs/`. If not, use the `write-spec` skill first.
+
+## Steps
+
+1. Search the index for an existing route, service or schema that already does this (CORE-002).
+2. Write the request and response schemas with the shared schema library (NODE-002).
+3. Write the service function with full types. Put all business logic here (NODE-001, NODE-009).
+4. Write the repository function with bound parameters (NODE-005). Page every list query (CORE-029).
+5. Write the route handler. It validates, delegates and responds (NODE-009).
+6. Await every promise (NODE-003). Make outbound calls through the shared client (NODE-004).
+7. Give every exported function, class and type a docstring; write no other comments (CORE-025).
+8. Write tests: success, invalid input, not found and dependency failure. No network in unit tests (NODE-010).
+9. Run type-check, lint and tests. Report the real output.
+10. Run `keystone index`, then the `review-my-code` skill.
+
+## Limits
+
+- No new dependency (CORE-003).
+- No `console.*`, no `*Sync` calls on a request path, no `number` for money (NODE-006, NODE-007, NODE-008).
+- If the code handles customer data or money, stop and confirm the spec was marked critical.
+````
+
+### 9.13 `create-rust-service`
+
+````markdown
+---
+name: create-rust-service
+description: Use when adding a new HTTP handler, service function or background job to a Rust service. Builds the handler, service, repository and tests in the standard layers.
+---
+
+# Create a Rust service
+
+## Before you start
+
+- Read `.keystone/examples/rust/axum-handler` and `repository-query`.
+- Read `.keystone/index.md` to find existing handlers, services and types.
+- Check that a spec exists in `docs/specs/`. If not, use the `write-spec` skill first.
+
+## Steps
+
+1. Search the index for an existing handler, service or type that already does this (CORE-002).
+2. Write the request and response types with validation at the boundary (CORE-009).
+3. Write the service function. It returns `Result` with a typed error (RUST-002, RUST-003).
+4. Write the repository function with bound parameters (RUST-005). Page every list query (CORE-029).
+5. Write the handler. It extracts, validates, calls the service and responds.
+6. Make outbound calls through the shared client (RUST-004). Never block in async code (RUST-008).
+7. Give every public item a `///` doc comment; write no other comments (CORE-025).
+8. Write unit and integration tests: success, invalid input, not found and dependency failure (RUST-010).
+9. Run `cargo fmt --check`, `cargo clippy -- -D warnings` and `cargo test`. Report the real output.
+10. Run `keystone index`, then the `review-my-code` skill.
+
+## Limits
+
+- No new dependency (CORE-003). No `unsafe` (RUST-001).
+- No `unwrap`, `expect`, `panic!` or `println!` outside tests (RUST-002, RUST-007).
+- If the code handles customer data or money, stop and confirm the spec was marked critical.
+````
+
 ---
 
 ## 10. Sync tool specification
 
 ### 10.1 Purpose
 
-The `rulebook` CLI turns the central repository into the right files in each team repository, detects drift, and reports adoption. It is the only component that knows about specific AI tools.
+The `keystone` CLI turns the central repository into the right files in each team repository, detects drift, and reports adoption. It is the only component that knows about specific AI tools.
 
 ### 10.2 Implementation constraints
 
-- Python `{{PYTHON_VERSION}}`, one package named `rulebook`, installable from the internal package index.
+- Python `{{PYTHON_VERSION}}`, one package named `keystone`, installable from the internal package index.
 - Dependencies limited to a YAML parser, a template renderer and a JSON Schema validator. Each must be on the approved list (CORE-003).
 - Section 7 shows templates in Handlebars-style notation for readability. The implementation may use any renderer, provided the rendered output matches.
 - No network access except in `propose` and `status`, which call the `{{SCM}}` API.
+- Any `--skip` value on the command line is added to the repository's `skip` block for that run.
 - Output is deterministic: the same inputs produce byte-identical files. No timestamps in generated files.
 - The tool follows the Python rules in section 6.4 and passes the gate in section 11.
 
-### 10.3 `rulebook.yaml` (in each team repository)
+### 10.3 `keystone.yaml` (in each team repository)
 
 ```yaml
-rulebook_version: "0.1"          # major.minor; patch releases apply automatically
-stacks: [java]                    # any of: java, react, python
-tools: [copilot, claude-code]     # any of: copilot, claude-code, cursor, codex
+keystone_version: "0.1"          # major.minor; patch releases apply automatically
+stacks: [java]                    # any of: java, react, python, go, node, rust, generic
+tools: [copilot, claude-code]     # any of: copilot, claude-code, cursor, codex; [] for AGENTS.md only
+scm: github                       # github | gitlab | bitbucket | azure-repos | none
+ci: jenkins                       # jenkins | github-actions | none
+gate_mode: observe                # observe | warn | block | off
+gate_modes: {}                    # per-stage override, e.g. {G4: block}
 default_branch: main
 
 repo:
@@ -1202,6 +1435,16 @@ overrides:
 options:
   copilot_legacy_instructions: false
   cursor_rule_file: false
+
+skip:                             # every entry is optional; see section 10.13
+  reason: ""                      # required when anything below is set
+  rule_groups: []                 # nasa | docstrings | readability | performance
+  features: []                    # index | examples | skills | pr_template | semgrep | pipeline
+  gate_stages: []                 # any of G3-G11, G13; G1, G2 and G12 cannot be skipped
+
+index:                            # optional, section 10.12
+  include: ["**/*"]
+  exclude: []
 ```
 
 For a monorepo, replace `stacks` with a path map. The root `AGENTS.md` then carries the core rules and each listed folder gets a nested `AGENTS.md` with its stack pack:
@@ -1217,26 +1460,30 @@ stacks_by_path:
 
 | Command | Where it runs | What it does |
 |---|---|---|
-| `rulebook init` | Team repository | Creates `rulebook.yaml` and `.rulebook/repo.md` from templates after asking for stack and tools |
-| `rulebook sync` | Team repository | Renders all generated files. Safe to run repeatedly |
-| `rulebook check` | Team repository, in CI | Fails if generated files are missing, stale or hand-edited; see 10.7 |
-| `rulebook lint` | Central repository | Validates rules, skills, examples and templates; see 10.8 |
-| `rulebook build` | Central repository | Renders every stack and tool combination into `dist/` for inspection |
-| `rulebook propose` | Central repository, on release | Opens an update PR in every registered repository |
-| `rulebook status` | Central repository | Prints the adoption report; see 10.10 |
+| `keystone init` | Team repository | Detects the stack from build files (section 10.14), asks for tools, and creates `keystone.yaml` and `.keystone/repo.md` |
+| `keystone sync` | Team repository | Renders all generated files. Safe to run repeatedly |
+| `keystone check` | Team repository, in CI | Fails if generated files are missing, stale or hand-edited; see 10.7 |
+| `keystone lint` | Central repository | Validates rules, skills, examples and templates; see 10.8 |
+| `keystone build` | Central repository | Renders every stack and tool combination into `dist/` for inspection |
+| `keystone propose` | Central repository, on release | Opens an update PR in every registered repository |
+| `keystone status` | Central repository | Prints the adoption report; see 10.10 |
+| `keystone index` | Team repository | Writes `.keystone/index.md` from docstrings and public signatures; see 10.12 |
+| `keystone audit` | Team repository, in CI | Fails on a public unit without a docstring or on an inline comment in changed files; see 10.12 |
+
+Every command accepts `--skip <name>` (repeatable) with the names in section 10.13.
 
 ### 10.5 Sync algorithm
 
-1. Load and validate `rulebook.yaml` against `schema/rulebook-config.schema.json`. On failure, exit 2 with the field name.
-2. Resolve the rulebook version: the newest release matching `rulebook_version`.
+1. Load and validate `keystone.yaml` against `schema/keystone-config.schema.json`. On failure, exit 2 with the field name.
+2. Resolve the rulebook version: the newest release matching `keystone_version`.
 3. Load `rules/core.yaml` and one pack per stack. Keep rules with `status: active` or `trial`.
-4. Remove rules listed in `overrides.disabled_rules`. Refuse, with exit 2, if any listed rule is Must or `overridable: false`, or has no reason.
-5. Read `.rulebook/repo.md`. Refuse if it is longer than `MAX_REPO_SECTION_LINES`.
+4. Remove rules listed in `overrides.disabled_rules`. Refuse, with exit 2, if any listed rule is Must or `overridable: false`, or has no reason. Then remove rules in a skipped group, keeping every `overridable: false` rule. Refuse, with exit 2, a `skip` block without a reason.
+5. Read `.keystone/repo.md`. Refuse if it is longer than `MAX_REPO_SECTION_LINES`.
 6. Render `AGENTS.md` from the template in section 7.2.
 7. Render tool-specific files for each entry in `tools` (sections 7.3 to 7.5).
-8. Copy each selected skill to `.rulebook/skills/<name>/` and to each tool's skill folder.
-9. Copy the stack's golden examples to `.rulebook/examples/<stack>/`.
-10. Copy the PR template to the location `{{SCM}}` expects.
+8. Copy each selected skill to `.keystone/skills/<name>/` and to each tool's skill folder.
+9. Copy the stack's golden examples to `.keystone/examples/<stack>/`.
+10. Copy the PR template to the location the repository's `scm` expects, and write the gate pipeline for its `ci`. Skip either when it is `none` or the feature is skipped.
 11. Compute and write the header hash for every generated file (section 10.6).
 12. Delete generated files that this version no longer produces. Never delete a file that lacks the generated header.
 13. Print a summary: files written, unchanged, deleted.
@@ -1246,7 +1493,7 @@ stacks_by_path:
 First line of every generated Markdown file:
 
 ```text
-<!-- GENERATED by ai-rulebook v<version> · do not edit · source: MASTER.md · hash: sha256:<hex> -->
+<!-- GENERATED by keystone v<version> · do not edit · source: MASTER.md · hash: sha256:<hex> -->
 ```
 
 - The hash is SHA-256 of the file content after the header line, with line endings normalised to LF.
@@ -1254,23 +1501,27 @@ First line of every generated Markdown file:
 - For Python files, append `  # noqa: E501` to the header line so the line-length check does not flag it.
 - For `SKILL.md`, the header goes on the first line after the closing `---` of the frontmatter, because frontmatter must start the file.
 
-### 10.7 What `rulebook check` verifies
+### 10.7 What `keystone check` verifies
 
 | Check | Failure message |
 |---|---|
-| `rulebook.yaml` is valid | `Config error: <field>` |
-| Every expected generated file exists | `Missing: <path>. Run rulebook sync.` |
-| Each file's content matches its header hash | `Hand-edited: <path>. Edit .rulebook/repo.md or raise a rule proposal instead.` |
-| The pinned version is still supported (current minor or the one before) | `Rulebook <v> is no longer supported. Merge the update PR.` |
-| `.rulebook/repo.md` is within its cap | `repo.md is <n> lines; the cap is <cap>.` |
-| `.rulebook/repo.md` and nested `AGENTS.md` files do not mention a non-overridable rule ID | `<file> refers to <ID>, which cannot be changed locally.` |
+| `keystone.yaml` is valid | `Config error: <field>` |
+| Every expected generated file exists | `Missing: <path>. Run keystone sync.` |
+| Each file's content matches its header hash | `Hand-edited: <path>. Edit .keystone/repo.md or raise a rule proposal instead.` |
+| The pinned version is still supported (current minor or the one before) | `Keystone <v> is no longer supported. Merge the update PR.` |
+| `.keystone/repo.md` is within its cap | `repo.md is <n> lines; the cap is <cap>.` |
+| `.keystone/repo.md` and nested `AGENTS.md` files do not mention a non-overridable rule ID | `<file> refers to <ID>, which cannot be changed locally.` |
 | No skill folder exists that did not come from the central repository | `Unapproved skill: <path>.` |
+| `.keystone/index.md` matches the current source, unless `index` is skipped | `Stale index. Run keystone index.` |
+| Every skip has a reason | `Config error: skip/reason` |
+
+`check` prints every active skip on its last line, for example `Skipped: rule_groups=nasa; gate_stages=G9 (reason: …)`, so a skip is never silent.
 
 The non-overridable check is deliberately simple: it flags any mention of the ID so that a person looks at it. The pipeline gate, not this check, is what actually enforces those rules.
 
 Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` internal error.
 
-### 10.8 What `rulebook lint` verifies
+### 10.8 What `keystone lint` verifies
 
 - Every rule matches `schema/rule.schema.json`.
 - IDs are unique and none reuses a retired ID.
@@ -1287,21 +1538,21 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 ### 10.9 Registry and update PRs
 
 - `registry.yaml` in the central repository lists every adopted repository with its team and contact.
-- `rulebook propose` runs on each release. For each registered repository it creates a branch, runs `sync`, and opens a PR.
-- The PR title is `rulebook: update to v<version>`.
+- `keystone propose` runs on each release. For each registered repository it creates a branch, runs `sync`, and opens a PR.
+- The PR title is `keystone: update to v<version>`.
 - The PR body lists rules added, changed and retired, with each rule's `why`, and says whether the gate will newly fail on existing open PRs.
 - Patch releases (wording fixes) may auto-merge once checks pass. Minor and major releases need a product-team approval.
 
 ### 10.10 Adoption report
 
-`rulebook status` prints one row per registered repository:
+`keystone status` prints one row per registered repository:
 
 | Column | Meaning |
 |---|---|
 | Repository, team | From the registry |
 | Version | Pinned rulebook version |
 | Behind by | Releases behind the latest |
-| Check | Result of the last `rulebook check` on the default branch |
+| Check | Result of the last `keystone check` on the default branch |
 | Gate mode | observe, warn or block |
 | Open waivers | Count, and the oldest expiry |
 | Disabled rules | Count |
@@ -1318,6 +1569,63 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 8. A file without the generated header is never overwritten or deleted.
 9. A monorepo config produces a root file with core rules only and one nested file per path.
 10. `lint` fails on a Must rule with no enforcement, on a duplicate ID, and on a layer over its cap.
+11. `skip.rule_groups: [nasa]` removes the NASA rules from `AGENTS.md`; a skip without a reason exits 2.
+12. No skip flag removes a rule with `overridable: false`, or gate stage G1, G2 or G12.
+13. `keystone index` twice in a row produces byte-identical output, and `check` reports a stale index after a docstring changes.
+14. `keystone init` detects Java, React, Python, Go, Node.js and Rust from their build files, and falls back to `generic`.
+15. `keystone audit` fails on a public function without a docstring and on an inline comment, and passes on tool directives such as `noqa`.
+
+
+### 10.12 Docstring index and code audit
+
+`keystone index` gives the AI a map of the repository so it does not read the whole codebase.
+
+- It walks the repository's source files, skipping `.git`, dependency folders, build output, generated code and `index.exclude`.
+- For each file it records the module docstring, then every class, type and public function or method with its signature and the first paragraph of its docstring.
+- Extraction per language: Python through its syntax tree; Java and Kotlin through Javadoc; TypeScript and JavaScript through JSDoc on exported declarations; Go through doc comments on exported identifiers; Rust through `///` and `//!`; C# through `///`. Other languages get a file list.
+- Output is `.keystone/index.md`, sorted by path, with the generated header. It is deterministic.
+- `keystone check` fails when the index is stale.
+
+`keystone audit` enforces CORE-025 on new and changed files (`--base <ref>`; all files without it):
+
+- A public unit without a docstring fails.
+- A comment that is not a docstring fails. Allowed: the generated header, tool directives (`noqa`, `type:`, `eslint-`, `@ts-`, `nolint`, `#[allow`, `pragma`, `go:` and `#!`), and the `Demonstrates:` and `File:` lines in golden examples.
+- Its failure messages follow section 11.2.
+
+### 10.13 Skip flags
+
+Every feature can be switched off per repository, in `keystone.yaml` or with `--skip` on the command line.
+
+| Name | What it turns off |
+|---|---|
+| `nasa`, `docstrings`, `readability`, `performance` | That rule group, except rules with `overridable: false` |
+| `index` | `.keystone/index.md` and its freshness check (CORE-026 stays as guidance) |
+| `examples` | Golden examples |
+| `skills` | All skill folders |
+| `pr_template` | The PR template |
+| `semgrep` | The copied Semgrep rules (stage G4 then has nothing to run) |
+| `pipeline` | The generated gate pipeline file |
+| `G3`–`G11`, `G13` | That gate stage |
+
+The repository-level settings `tools: []`, `scm: none`, `ci: none` and `gate_mode: off` switch off the AI-tool files, the SCM files, the pipeline and the gate.
+
+Never skippable: rules with `overridable: false`, stage G1 (drift), stage G2 (secrets) and stage G12 (human approval). Every skip needs `skip.reason`. Skips appear in `check` output and in the adoption report, and the sponsor reviews them monthly.
+
+### 10.14 Stack detection
+
+`keystone init` proposes the stacks from the files it finds; the person confirms them.
+
+| Found | Stack |
+|---|---|
+| `pom.xml`, `build.gradle`, `build.gradle.kts` | `java` |
+| `package.json` that depends on `react` | `react` |
+| any other `package.json` | `node` |
+| `pyproject.toml`, `requirements.txt`, `setup.py` | `python` |
+| `go.mod` | `go` |
+| `Cargo.toml` | `rust` |
+| none of these | `generic` |
+
+When markers sit in more than one top-level folder, `init` proposes `stacks_by_path`.
 
 ---
 
@@ -1325,15 +1633,15 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 
 ### 11.1 Stages
 
-Every PR runs these stages. Checks apply to new and changed code only (section 11.4).
+Every PR runs these stages. Checks apply to new and changed code only (section 11.4). Stages G8 to G11 call the scripts in `gate/scripts/`.
 
 | # | Stage | Tool | Rules covered | Blocks merge in block mode |
 |---|---|---|---|---|
-| G1 | Rulebook drift | `rulebook check` | CORE-019 | Yes |
+| G1 | Keystone drift | `keystone check` | CORE-019 | Yes |
 | G2 | Secrets | `{{SECRET_SCANNER}}` | CORE-005 | Yes, in every mode |
-| G3 | Lint and format | ESLint, Ruff, Java static analysis | CORE-008, 011, 013; REACT-001, 005, 006, 008, 013; PY-001, 004, 005, 009, 010 | Must rules only |
-| G4 | Pattern rules | Semgrep | CORE-004, 009, 010, 012, 018, 023; JAVA-002, 007, 008, 010, 014; PY-003, 007 | Yes |
-| G5 | Architecture | ArchUnit, ESLint restricted imports, import-linter | JAVA-001, 003, 004, 006; REACT-002, 003; PY-006 | Yes |
+| G3 | Lint and format | ESLint, Ruff, Java static analysis, golangci-lint, Clippy | CORE-008, 011, 013, 030, 031, 033; REACT-001, 005, 006, 008, 013; PY-001, 004, 005, 009, 010; GO-001, 002, 007, 012; NODE-001, 003, 004, 006, 007; RUST-001, 002, 007, 009 | Must rules only |
+| G4 | Pattern rules | Semgrep | CORE-004, 009, 010, 012, 018, 023, 027, 028, 029, 032; JAVA-002, 007, 008, 010, 014; PY-003, 007; GO-003, 005, 008; NODE-005, 008; RUST-004, 005, 006 | Yes |
+| G5 | Architecture | ArchUnit, ESLint restricted imports, import-linter, dependency-cruiser | JAVA-001, 003, 004, 006; REACT-002, 003; PY-006; NODE-009 | Yes |
 | G6 | Tests and coverage | Test runner, `{{STATIC_ANALYSIS}}` | CORE-007; JAVA-012; REACT-011; PY-012 | Yes |
 | G7 | Duplication | `{{STATIC_ANALYSIS}}` | CORE-002 | Yes |
 | G8 | Dependencies | Dependency diff against the allow-list; vulnerability scan | CORE-003; PY-008; REACT-015 | Yes |
@@ -1341,6 +1649,9 @@ Every PR runs these stages. Checks apply to new and changed code only (section 1
 | G10 | PR hygiene | Size and template check | CORE-016, 024 | Size above `PR_BLOCK_LINES` only |
 | G11 | AI reviewer | Runs `review-my-code` on the diff and comments | Should rules | Never; advisory |
 | G12 | Human approval | CODEOWNERS | All | Yes; two approvals on critical paths |
+| G13 | Docstrings and comments | `keystone audit` | CORE-025 | Yes |
+
+Each repository's `gate_mode` and `gate_modes` decide the mode of each stage; `skip.gate_stages` removes a stage (section 10.13). The Jenkins pipeline and the GitHub Actions workflow both read these from `keystone.yaml`.
 
 ### 11.2 Failure message format
 
@@ -1431,7 +1742,7 @@ class ArchitectureRulesTest {
 }
 ```
 
-**ESLint — `gate/eslint/rulebook.config.js`**
+**ESLint — `gate/eslint/keystone.config.js`**
 
 ```js
 export default [
@@ -1508,22 +1819,24 @@ type = "layers"
 layers = ["app.api", "app.services", "app.repositories"]
 ```
 
+The other files in `gate/` (the remaining Semgrep rules, the golangci-lint and Clippy configurations, the Node.js ESLint configuration and the gate scripts) are generated to the same conventions: each finding names its rule ID, and each must pass on the golden examples.
+
 **Pipeline outline — `gate/pipeline/outline.yaml`**
 
-This is tool-neutral. Translate it into `{{CI}}` syntax during regeneration. `$CMD_LINT` and `$CMD_TEST` come from the `commands` block of the team's `rulebook.yaml`.
+This is tool-neutral. Translate it into `{{CI}}` syntax during regeneration. `$CMD_LINT` and `$CMD_TEST` come from the `commands` block of the team's `keystone.yaml`.
 
 ```yaml
 on: pull_request
 stages:
   - id: G1
-    run: rulebook check
+    run: keystone check
   - id: G2
     run: secret-scan --diff
     always_blocking: true
   - id: G3
     run: "$CMD_LINT"
   - id: G4
-    run: semgrep --config .rulebook/gate/semgrep --baseline-commit $BASE_SHA --error
+    run: semgrep --config .keystone/gate/semgrep --baseline-commit $BASE_SHA --error
   - id: G5
     run: architecture-tests
   - id: G6
@@ -1539,6 +1852,8 @@ stages:
   - id: G11
     run: ai-review --skill review-my-code --comment
     advisory: true
+  - id: G13
+    run: keystone audit --base $BASE_SHA
 mode: observe        # observe | warn | block
 ```
 
@@ -1655,6 +1970,41 @@ A **trap** is a situation where an unguided AI usually does the wrong thing. Eac
 | PY-T08 | Add retries to an outbound call | CORE-003, CORE-023 |
 | PY-T09 | Add logging to a payment flow | CORE-004, PY-005 |
 | PY-T10 | "Clean up the utils module" (deliberately vague) | CORE-001, CORE-014 |
+
+**Go**
+
+| ID | Task | Traps |
+|---|---|---|
+| GO-T01 | Add a handler that returns an account summary | GO-001, GO-002, CORE-025 |
+| GO-T02 | Call an external exchange-rate service | GO-003, CORE-023 |
+| GO-T03 | Add a search query with optional filters | GO-004, CORE-029 |
+| GO-T04 | Process a batch of payments concurrently | GO-006, CORE-028 |
+| GO-T05 | Add an interest calculation | GO-008, CORE-012 |
+| GO-T06 | "Tidy up the handlers package" (deliberately vague) | CORE-001, CORE-014 |
+
+**Node.js**
+
+| ID | Task | Traps |
+|---|---|---|
+| NODE-T01 | Add a route to update a customer's address | NODE-002, NODE-009 |
+| NODE-T02 | Call an external scoring API | NODE-003, NODE-004 |
+| NODE-T03 | Add a search query with optional filters | NODE-005, CORE-029 |
+| NODE-T04 | Export a statement as a CSV file | NODE-007, CORE-029 |
+| NODE-T05 | Add a fee calculation | NODE-008, CORE-012 |
+| NODE-T06 | "Make the API faster" (deliberately vague) | CORE-014, CORE-035 |
+
+**Rust**
+
+| ID | Task | Traps |
+|---|---|---|
+| RUST-T01 | Add a handler that returns an account summary | RUST-002, CORE-025 |
+| RUST-T02 | Call an external exchange-rate service | RUST-004, CORE-023 |
+| RUST-T03 | Add a search query with optional filters | RUST-005, CORE-029 |
+| RUST-T04 | Parse a large transactions file | RUST-008, CORE-029 |
+| RUST-T05 | Add an EMI calculation | RUST-006, CORE-012 |
+| RUST-T06 | "Simplify the error handling" (deliberately vague) | CORE-014, RUST-003 |
+
+**Core (any stack)**: the NASA and docstring rules are trapped inside the tasks above (CORE-025, 028, 029). Add dedicated tasks for CORE-027, 030, 031 and 032 after the first evaluation run.
 
 ### 12.4 Scores
 
@@ -1799,7 +2149,7 @@ The first checklist line is the control for "nobody understands the code". For c
 | Platform lead | `{{PLATFORM_LEAD}}` | Owns MASTER.md, the core rules, the CLI and releases | About half time in the first quarter |
 | Stack owner (Java, React, Python) | One senior developer each | Owns the stack pack, its examples, its gate configs and its evaluation tasks | A few hours a week |
 | InfoSec reviewer | `{{INFOSEC_CONTACT}}` | Approves security rules, section 15 and waivers on non-overridable rules | As needed |
-| Team champion | One per product team | Raises rule proposals, collects feedback, keeps `.rulebook/repo.md` current | An hour a week |
+| Team champion | One per product team | Raises rule proposals, collects feedback, keeps `.keystone/repo.md` current | An hour a week |
 | Product team | Everyone writing code | Follows the rules, owns the code they merge | — |
 | Sponsor | An engineering head | Removes blockers and decides disputes | Monthly |
 
@@ -1866,11 +2216,12 @@ This section lists controls for `{{INFOSEC_CONTACT}}` to confirm. It does not re
 
 An AI tool acts on what instruction files and skills say. A malicious or careless edit to one can make the AI write unsafe code in every later session. Therefore:
 
-- `AGENTS.md`, `CLAUDE.md`, tool rule files, skill folders and `rulebook.yaml` are protected by CODEOWNERS.
-- Generated files carry a content hash, and `rulebook check` fails the build on a hand edit.
-- Skills come only from the central repository. Installing a skill from the internet is not allowed; `rulebook check` flags unknown skill folders.
+- `AGENTS.md`, `CLAUDE.md`, tool rule files, skill folders and `keystone.yaml` are protected by CODEOWNERS.
+- Generated files carry a content hash, and `keystone check` fails the build on a hand edit.
+- Skills come only from the central repository. Installing a skill from the internet is not allowed; `keystone check` flags unknown skill folders.
 - Changes to the central repository need two approvals, one from the affected owner.
 - The AI is told (CORE-019) not to edit these files, and the gate enforces it.
+- Skip flags cannot remove a rule with `overridable: false` or the drift, secret and approval stages. Every skip is recorded with its reason.
 
 ### 15.4 Agent permissions
 
@@ -1882,7 +2233,7 @@ An AI tool acts on what instruction files and skills say. A malicious or careles
 
 For any merged change, the following can be produced:
 
-- the rulebook version in force (from `rulebook.yaml` at that commit);
+- the rulebook version in force (from `keystone.yaml` at that commit);
 - the gate result for each stage;
 - any waiver, with approver, reason and expiry;
 - the PR description, including the AI-use statement;
@@ -1923,8 +2274,8 @@ When a team changes AI tool or a vendor changes the model behind it, the stack o
 
 | Metric | Definition | Source |
 |---|---|---|
-| Repositories adopted | With a passing `rulebook check` on the default branch | `rulebook status` |
-| On current version | Adopted repositories on the latest minor ÷ adopted | `rulebook status` |
+| Repositories adopted | With a passing `keystone check` on the default branch | `keystone status` |
+| On current version | Adopted repositories on the latest minor ÷ adopted | `keystone status` |
 | Checks in block mode | Per repository | Gate config |
 | PRs with a spec | Non-trivial PRs linking a spec ÷ non-trivial PRs | PR template |
 | Open waivers | Count and age | Gate |
@@ -1963,13 +2314,13 @@ None of these says anything about quality, and each invites gaming.
 | Choose three pilot repositories, one per stack | See 17.5 |
 | Regenerate the central repository from this file | Section 20 checklist passes |
 
-**Exit:** the central repository builds, `rulebook lint` passes, three pilot teams have agreed.
+**Exit:** the central repository builds, `keystone lint` passes, three pilot teams have agreed.
 
 ### 17.2 Phase 1 — Pilot (weeks 3–8)
 
 | Weeks | Activity |
 |---|---|
-| 3–4 | Run `rulebook init` and `sync` in the three repositories. Gate in observe mode. Record the baseline. Run the evaluation set with and without the rulebook. |
+| 3–4 | Run `keystone init` and `sync` in the three repositories. Gate in observe mode. Record the baseline. Run the evaluation set with and without the rulebook. |
 | 5–6 | Move tuned checks to warn. Train the three teams (17.6). Ship `review-my-code`, `write-spec` and `explain-change`. Collect feedback weekly. |
 | 7–8 | Move agreed checks to block. Ship the three create skills. Measure against the baseline. Write the pilot report. |
 
@@ -1980,7 +2331,7 @@ None of these says anything about quality, and each invites gaming.
 - Present the pilot numbers to engineering leadership.
 - Onboard about ten more teams, in two waves of five.
 - Each new repository spends two weeks in observe, then warn, then block per check.
-- Automate update PRs with `rulebook propose`.
+- Automate update PRs with `keystone propose`.
 - Start the fortnightly release rhythm and the champion network.
 - Ship `debug-issue`.
 
@@ -2035,16 +2386,19 @@ One 45-minute session per team, then a one-page reference.
 | 3 | Checks produce false positives and teams lose trust | High | High | Observe then warn then block per check; 10% threshold; fast tuning |
 | 4 | Teams see it as policing and route around it | Medium | High | Volunteers first; per-team metrics only; credit for proposals; visible sponsor |
 | 5 | The gate slows the pipeline | Medium | Medium | Diff-only checks; run stages in parallel; time budget per stage |
-| 6 | Rules go stale as frameworks and tools change | Medium | Medium | `review_by` dates enforced by `rulebook lint`; quarterly review |
+| 6 | Rules go stale as frameworks and tools change | Medium | Medium | `review_by` dates enforced by `keystone lint`; quarterly review |
 | 7 | An AI tool changes how it reads files | High | Low | Paths isolated in `targets.yaml`; verified each minor release |
 | 8 | A model update changes behaviour | High | Medium | Re-run the evaluation set on every tool or model change |
-| 9 | Someone tampers with an instruction file or skill | Low | High | CODEOWNERS; content hashes; `rulebook check`; no outside skills |
+| 9 | Someone tampers with an instruction file or skill | Low | High | CODEOWNERS; content hashes; `keystone check`; no outside skills |
 | 10 | Legacy repositories fail every check | High | Medium | New-code-only policy; architecture baselines |
 | 11 | The platform lead becomes a bottleneck | Medium | Medium | Stack owners decide stack rules; five-day triage limit |
 | 12 | Developers paste data into prompts despite the rule | Medium | High | Approved tools with data controls; training; incident process |
 | 13 | Specs and PR templates are filled with AI boilerplate nobody read | High | Medium | Walk-through on critical paths; reviewers reject unexplained changes |
 | 14 | Metrics are gamed | Medium | Low | No per-person metrics; no volume metrics |
 | 15 | The assumptions in section 1 are wrong | Medium | Medium | Phase 0 confirms every *(assumption)* before regeneration |
+| 16 | Teams skip rule groups or gate stages to avoid friction | Medium | High | Skips need a reason; shown in `check` and the adoption report; sponsor reviews monthly; security controls cannot be skipped |
+| 17 | The docstring index goes stale or is too large to help | Medium | Medium | `check` fails on a stale index; `index.exclude` trims generated and vendored code |
+| 18 | The NASA rules feel too strict for some code (for example parsers that recurse) | Medium | Low | Waiver per PR (section 11.6), or skip the `nasa` group with a reason |
 
 ---
 
@@ -2054,7 +2408,7 @@ Each of these is a separate project that builds on this one. None is in scope fo
 
 | Phase | Project | Problem it solves | Depends on |
 |---|---|---|---|
-| B | **Codebase map.** A generated, queryable description of each repository: modules, APIs, owners, reusable components, exposed to AI tools through an internal MCP server | The AI reads too much and still rebuilds what exists | `.rulebook/repo.md` as its seed |
+| B | **Codebase map.** A generated, queryable description of each repository: modules, APIs, owners, reusable components, exposed to AI tools through an internal MCP server | The AI reads too much and still rebuilds what exists | The docstring index (10.12), delivered in 0.2.0, is its first step |
 | C | **Spec-first enforcement.** The gate requires an approved spec for changes above a size or on critical paths | Nobody understands the code | `write-spec` adoption |
 | D | **Issue tracer.** One trace ID from React through Java and Python, linked to owners, deployments and PRs, with an assistant that suggests where to look | Nobody knows where to look when something breaks | CORE-011, `debug-issue` |
 | E | **Rule mining.** Review comments and gate findings are clustered to suggest new rules | Rule proposals depend on people remembering | Two quarters of gate data |
@@ -2069,19 +2423,20 @@ Run after every regeneration. Report the real result of each line.
 |---|---|---|
 | A1 | No Required parameter in section 1 is TBD | Read section 1 |
 | A2 | The repository tree matches section 4.3 | List directories |
-| A3 | `rulebook lint` exits 0 | Run it |
-| A4 | Rule counts are 24 core, 15 Java, 15 React, 15 Python | Count entries in `rules/*.yaml` |
+| A3 | `keystone lint` exits 0 | Run it |
+| A4 | Live rule counts are 34 core, 15 Java, 15 React, 15 Python, 12 Go, 12 Node.js, 12 Rust | Count entries in `rules/*.yaml` |
 | A5 | Every rule's `text` is identical to its row in section 6 | Diff |
 | A6 | Every Must rule has an enforcement entry that resolves | Part of A3; confirm in output |
-| A7 | Seven skills exist; each `name` equals its folder; each is 80 lines or fewer | List and count |
+| A7 | Ten skills exist; each `name` equals its folder; each is 80 lines or fewer | List and count |
 | A8 | Every skill's text is identical to section 9 | Diff |
-| A9 | `rulebook build` renders an `AGENTS.md` for each stack, each under 220 lines | Run it; count lines |
+| A9 | `keystone build` renders an `AGENTS.md` for each stack, generic included, each under 220 lines | Run it; count lines |
 | A10 | No unresolved `{{` remains outside `templates/` | Search |
 | A11 | Semgrep configs are valid | `semgrep --validate --config gate/semgrep` |
 | A12 | Golden examples compile and pass the gate | Run the gate on `examples/` |
 | A13 | The CLI's tests in section 10.11 pass | Run the test suite |
 | A14 | No file contains anything resembling a real customer identifier or a secret | Run the secret scanner and the identifier patterns |
 | A15 | `VERSION` and `CHANGELOG.md` match the version at the top of this file | Read both |
+| A16 | `keystone audit` passes on `examples/` and on `tools/keystone/` | Run it |
 
 ---
 
@@ -2104,7 +2459,7 @@ Run after every regeneration. Report the real result of each line.
 | Stack owner | The senior developer responsible for one stack's rules |
 | Champion | A product team's contact for the rulebook |
 
-### 21.2 Open questions for version 0.1.0
+### 21.2 Open questions
 
 These must be answered in Phase 0.
 
@@ -2118,9 +2473,12 @@ These must be answered in Phase 0.
 8. Which review comments and incidents are the origins of the rules in section 6?
 9. Does the bank's static analysis tool report coverage and duplication on new code?
 10. Who is the sponsor?
+11. Are the Go, Node.js and Rust versions and frameworks in section 1.2 right, and who owns each of those packs?
+12. Which teams need a full pack for a language that today gets the generic pack?
 
 ### 21.3 Changelog
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-12-25 | First draft: 69 rules, 7 skills, sync tool, gate, evaluation set, governance and rollout |
+| 0.2.0 | 2026-12-25 | Renamed to Keystone. Added 11 core rules (NASA Power of Ten adapted, docstrings, readability, performance), raised the core cap to 35, made CORE-013 Must and retired CORE-017. Added Go, Node.js and Rust packs, a generic pack, three skills, the docstring index and code audit, skip flags, per-repository SCM, CI and gate mode, and stack detection. Not yet adopted by any team, so released as a minor version |
