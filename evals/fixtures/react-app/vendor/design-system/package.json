@@ -1,0 +1,11 @@
+{
+  "name": "@hdfc/design-system",
+  "version": "2.4.0",
+  "private": true,
+  "description": "Local stand-in for the internal @hdfc/design-system package, so the fixture runs offline.",
+  "main": "index.tsx",
+  "types": "index.tsx",
+  "peerDependencies": {
+    "react": "^18.0.0"
+  }
+}

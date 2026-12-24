@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+  title: Accounts API
+  version: 1.4.0
+  description: >
+    Published contract for account details. Consumers: mobile app (hdfc-mobile)
+    and web app (hdfc-web). Changes must be additive.
+paths:
+  /accounts/{accountId}:
+    get:
+      operationId: getAccountDetails
+      parameters:
+        - name: accountId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Account details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountDetailsResponse"
+        "404":
+          description: Account not found
+components:
+  schemas:
+    AccountDetailsResponse:
+      type: object
+      required: [accountId, maskedAccountNumber, acctTyp, status]
+      properties:
+        accountId:
+          type: integer
+          format: int64
+        maskedAccountNumber:
+          type: string
+          example: XXXXXXXX0001
+        acctTyp:
+          type: string
+          description: Account type code, for example SAV or CUR.
+          example: SAV
+        status:
+          type: string
+          example: ACTIVE
+        lastStatementDate:
+          type: string
+          description: Date of the last statement, formatted dd-MM-yyyy.
+          example: 30-11-2026

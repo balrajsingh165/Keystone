@@ -1483,10 +1483,11 @@ Every command accepts `--skip <name>` (repeatable) with the names in section 10.
 7. Render tool-specific files for each entry in `tools` (sections 7.3 to 7.5).
 8. Copy each selected skill to `.keystone/skills/<name>/` and to each tool's skill folder.
 9. Copy the stack's golden examples to `.keystone/examples/<stack>/`.
-10. Copy the PR template to the location the repository's `scm` expects, and write the gate pipeline for its `ci`. Skip either when it is `none` or the feature is skipped.
-11. Compute and write the header hash for every generated file (section 10.6).
-12. Delete generated files that this version no longer produces. Never delete a file that lacks the generated header.
-13. Print a summary: files written, unchanged, deleted.
+10. Copy the PR template to the location the repository's `scm` expects. For its `ci`, write the gate pipeline, the gate scripts in `.keystone/gate/scripts/` and the organisation allow-list in `.keystone/allow-list.yaml`. Skip either when it is `none` or the feature is skipped.
+11. Write the docstring index `.keystone/index.md` (section 10.12), unless the `index` feature is skipped.
+12. Compute and write the header hash for every generated file (section 10.6).
+13. Delete generated files that this version no longer produces. Never delete a file that lacks the generated header.
+14. Print a summary: files written, unchanged, deleted, and any skips with their reason.
 
 ### 10.6 Generated-file header
 
@@ -1588,7 +1589,7 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 
 `keystone audit` enforces CORE-025 on new and changed files (`--base <ref>`; all files without it):
 
-- A public unit without a docstring fails.
+- A public unit without a docstring fails. Test files are exempt from this check, but not from the comment check.
 - A comment that is not a docstring fails. Allowed: the generated header, tool directives (`noqa`, `type:`, `eslint-`, `@ts-`, `nolint`, `#[allow`, `pragma`, `go:` and `#!`), and the `Demonstrates:` and `File:` lines in golden examples.
 - Its failure messages follow section 11.2.
 
@@ -1607,7 +1608,7 @@ Every feature can be switched off per repository, in `keystone.yaml` or with `--
 | `pipeline` | The generated gate pipeline file |
 | `G3`–`G11`, `G13` | That gate stage |
 
-The repository-level settings `tools: []`, `scm: none`, `ci: none` and `gate_mode: off` switch off the AI-tool files, the SCM files, the pipeline and the gate.
+The repository-level settings `tools: []`, `scm: none` and `ci: none` switch off the AI-tool files, the SCM files and the pipeline. `gate_mode: off` switches off every gate stage that may be skipped: G1 still runs as a warning, and G2 and G12 still block.
 
 Never skippable: rules with `overridable: false`, stage G1 (drift), stage G2 (secrets) and stage G12 (human approval). Every skip needs `skip.reason`. Skips appear in `check` output and in the adoption report, and the sponsor reviews them monthly.
 

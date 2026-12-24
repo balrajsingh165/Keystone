@@ -1,0 +1,14 @@
+{
+  "account.balance.label": "Available balance",
+  "account.page.title": "Your account",
+  "account.picker.label": "Account",
+  "beneficiaries.title": "Your beneficiaries",
+  "beneficiaries.empty": "You have not added any beneficiaries yet.",
+  "dashboard.title": "Dashboard",
+  "payments.title": "Payments",
+  "statements.title": "Statements",
+  "transfer.submit": "Send money",
+  "transfer.summary.title": "Transfer summary",
+  "common.loading": "Loading…",
+  "common.error": "Something went wrong. Please try again."
+}
