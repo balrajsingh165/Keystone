@@ -94,6 +94,8 @@ def digest(body: str) -> str:
 def _insert_at(lines: list[str], style: str) -> int:
     if style == "json":
         return 1
+    if style == "jinja":
+        return 0
     if lines and lines[0].strip() == "---":
         for i in range(1, len(lines)):
             if lines[i].strip() == "---":

@@ -1,0 +1,11 @@
+# Every repository that has adopted the rulebook (MASTER.md section 10.9).
+# Add one entry per pilot repository in Phase 1. gate_mode and waivers feed `rulebook status`.
+#
+# repositories:
+#   - repo: hdfc/loan-origination-service
+#     team: lending-platform
+#     contact: "@lending-champion"
+#     gate_mode: observe
+#     waivers: []
+
+repositories: []
