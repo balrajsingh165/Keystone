@@ -1486,6 +1486,10 @@ select = ["E", "F", "I", "B", "S", "ANN", "C90", "BLE", "T20", "DTZ"]
 [tool.ruff.lint.mccabe]
 max-complexity = 10
 
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency injection uses Depends(...) as a default value by design (example api-endpoint).
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path", "fastapi.Body"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "ANN"]
 
@@ -1500,7 +1504,7 @@ layers = ["app.api", "app.services", "app.repositories"]
 
 **Pipeline outline — `gate/pipeline/outline.yaml`**
 
-This is tool-neutral. Translate it into `{{CI}}` syntax during regeneration.
+This is tool-neutral. Translate it into `{{CI}}` syntax during regeneration. `$CMD_LINT` and `$CMD_TEST` come from the `commands` block of the team's `rulebook.yaml`.
 
 ```yaml
 on: pull_request
@@ -1511,13 +1515,13 @@ stages:
     run: secret-scan --diff
     always_blocking: true
   - id: G3
-    run: "{{commands.lint}}"
+    run: "$CMD_LINT"
   - id: G4
     run: semgrep --config .rulebook/gate/semgrep --baseline-commit $BASE_SHA --error
   - id: G5
     run: architecture-tests
   - id: G6
-    run: "{{commands.test}} && coverage-on-new-code --min 80"
+    run: "$CMD_TEST && coverage-on-new-code --min 80"
   - id: G7
     run: duplication-on-new-code --max 3
   - id: G8
