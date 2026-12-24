@@ -1251,6 +1251,7 @@ First line of every generated Markdown file:
 
 - The hash is SHA-256 of the file content after the header line, with line endings normalised to LF.
 - For file types where an HTML comment is invalid, use that type's comment syntax with the same text.
+- For Python files, append `  # noqa: E501` to the header line so the line-length check does not flag it.
 - For `SKILL.md`, the header goes on the first line after the closing `---` of the frontmatter, because frontmatter must start the file.
 
 ### 10.7 What `rulebook check` verifies
@@ -1490,8 +1491,13 @@ max-complexity = 10
 # FastAPI's dependency injection uses Depends(...) as a default value by design (example api-endpoint).
 extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Path", "fastapi.Body"]
 
+[tool.ruff.lint.isort]
+# Every Python service uses the `app` root package (see the import-linter contract below).
+known-first-party = ["app"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "ANN"]
+"**/*test*.py" = ["S101", "ANN"]
 
 [tool.importlinter]
 root_package = "app"
