@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.2.0 |
+| Version | 0.3.0 |
 | Status | Draft for pilot |
 | Owner | `{{PLATFORM_LEAD}}` |
 | Applies to | Every team at `{{ORG_NAME}}`: full packs for Java, React, Python, Go, Node.js and Rust; a generic pack for any other language |
@@ -496,6 +496,8 @@ Rule text in these tables is canonical. Copy it verbatim into `rules/*.yaml`. Th
 CORE-017 ("one-line comment that says why it exists") is retired in 0.2.0 and replaced by CORE-025. Its ID is not reused.
 
 Rule groups: CORE-025 and CORE-026 are `docstrings`; CORE-013 and CORE-027 to CORE-033 are `standard`; CORE-034 is `readability`; CORE-035 is `performance`; every other rule is `base`. A repository can skip a whole group (section 10.13).
+
+The Semgrep checks report the clear cases only, so a finding is worth reading: CORE-027 reports each recursive function once, at its name; CORE-032 reports a `getattr` with a computed name only when the result is called; CORE-008 reports a Python `except` that swallows `Exception`, `BaseException` or everything, and leaves a narrow, expected exception to review.
 
 ### 6.2 Java rules
 
@@ -1637,12 +1639,14 @@ Never skippable: rules with `overridable: false`, stage G1 (drift), stage G2 (se
 | `pom.xml`, `build.gradle`, `build.gradle.kts` | `java` |
 | `package.json` that depends on `react` | `react` |
 | any other `package.json` | `node` |
-| `pyproject.toml`, `requirements.txt`, `setup.py` | `python` |
+| `pyproject.toml`, `setup.py`, `setup.cfg`, `Pipfile`, `requirements*.txt` | `python` |
 | `go.mod` | `go` |
 | `Cargo.toml` | `rust` |
 | none of these | `generic` |
 
-When markers sit in more than one top-level folder, `init` proposes `stacks_by_path`.
+When markers sit in more than one top-level folder and the folders differ in stack, `init` proposes `stacks_by_path`; folders that all share one stack are listed once, at the root.
+
+`init` and `audit` also name code that no stack pack checks, such as `.sol` or `.kt` files, with a count per file type. That code gets the generic rules and the index only.
 
 ---
 
@@ -2508,3 +2512,4 @@ These must be answered in Phase 0.
 |---|---|---|
 | 0.1.0 | 2026-12-25 | First draft: 69 rules, 7 skills, sync tool, gate, evaluation set, governance and rollout |
 | 0.2.0 | 2026-12-25 | Renamed to Keystone. Added 11 core rules (Keystone standard, docstrings, readability, performance), raised the core cap to 35, made CORE-013 Must and retired CORE-017. Added Go, Node.js and Rust packs, a generic pack, three skills, the docstring index and code audit, skip flags, per-repository SCM, CI and gate mode, and stack detection. Not yet adopted by any team, so released as a minor version |
+| 0.3.0 | 2026-12-25 | Adoption without loss: hand-written AGENTS.md, CLAUDE.md, Copilot and Cursor files are kept and linked to the rules, a hand-written PR template and team skills are kept. `keystone audit --update-baseline` accepts existing findings. The index splits by folder above `index.max_kb`. Minified, generated and build-output files are skipped. Detection reads `requirements*.txt`, `setup.cfg` and `Pipfile`, lists folders of one stack once, and reports code that no stack pack checks. Quieter gate: one CORE-027 finding per recursive function, CORE-032 flags `getattr` only when the result is called, CORE-008 flags only broad Python exceptions. Keystone's own CI runs lint, tests, Semgrep rule tests and the docs build |

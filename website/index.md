@@ -29,7 +29,7 @@ hide:
 - **The Keystone standard.** Small functions, shallow nesting, no recursion, bounded loops, fail-fast checks, no shared mutable state, zero warnings.
 - **Docstrings, not comments.** `keystone index` writes `.keystone/index.md`, a map of every public unit and its docstring, so the AI reads the map instead of the whole codebase.
 - **A pipeline gate.** CI stages for lint, patterns, tests, dependencies and more. New repositories start in observe mode, so nothing blocks on day one.
-- **Stacks:** Java, React, Python, Go, Node.js, Rust, and a generic pack for anything else.
+- **Stacks:** Java, React, Python, Go, Node.js, Rust, and a generic pack for anything else. `init` and `audit` name any code no pack checks.
 
 ## Quick start
 

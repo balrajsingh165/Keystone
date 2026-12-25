@@ -30,8 +30,11 @@ Run from the repository root, on a branch.
 ```console
 $ keystone init --tools claude-code,copilot
 Stacks: .: python
+Not checked by any stack pack: 12 .sol file(s). They get the generic rules and the index only.
 Created keystone.yaml, .keystone/repo.md. Fill them in, then run keystone sync.
 ```
+
+The `Not checked` line appears only when the repository has code in a language with no stack pack, here Solidity. The gate runs no stack-specific checks on those files.
 
 **2. Fill in the placeholders** in `keystone.yaml`: `repo.name`, `repo.owner_team` and the `commands` (`build`, `test`, `lint`). See [Configuration](configuration.md).
 
