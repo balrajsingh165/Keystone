@@ -2,24 +2,42 @@
 
 ## Install
 
-Keystone needs Python 3.11 or later. The package is `keystone-guardrails`; the command it installs is `keystone`.
-
-!!! warning "Never `pip install keystone`"
-    The name `keystone` on public PyPI belongs to an unrelated project. Always install `keystone-guardrails`, pinned to an exact version.
-
-Install from a GitHub Release wheel:
+One command. It downloads the executable for your system, checks its SHA-256 and puts
+`keystone` on your PATH. Nothing else is needed: no Python, no Node.
 
 ```bash
-pip install "https://github.com/balrajsingh165/Keystone/releases/download/v0.2.0/keystone_guardrails-0.2.0-py3-none-any.whl"
+# Linux or macOS
+curl -fsSL https://github.com/balrajsingh165/Keystone/releases/latest/download/install.sh | sh
 ```
 
-Or, if your organisation mirrors releases to an internal package index:
+```powershell
+# Windows
+irm https://github.com/balrajsingh165/Keystone/releases/latest/download/install.ps1 | iex
+```
+
+
+Pin a version the way the whole team does, so everyone runs the same rules:
 
 ```bash
-pip install "keystone-guardrails==0.2.0"
+curl -fsSL https://github.com/balrajsingh165/Keystone/releases/latest/download/install.sh | KEYSTONE_VERSION=v0.3.0 sh
 ```
 
-The released wheel includes the rules, templates and gate files of its version, so it needs no checkout of this repository. Check it works with `keystone --help`.
+Check it works with `keystone --version`.
+
+**In CI on GitHub Actions:**
+
+```yaml
+- uses: balrajsingh165/Keystone@v0.3.0
+  with:
+    version: v0.3.0
+- run: keystone check
+```
+
+**In any other CI** (Jenkins, GitLab, Bitbucket), run the same `install.sh` line in the job.
+
+**From Python**, if you prefer: `pip install` the `keystone_guardrails` wheel from the
+[release page](https://github.com/balrajsingh165/Keystone/releases). Never `pip install keystone`:
+that name on PyPI is an unrelated project.
 
 ## Quick start in a team repository
 
@@ -49,7 +67,7 @@ git add -A && git commit -m "Adopt Keystone"
 
 Commit everything, including `.keystone/index.md`. AI tools read these files from the repository.
 
-**5. Check in CI.** `keystone check` is gate stage G1. `sync` already wrote a gate pipeline (`Jenkinsfile.keystone` by default, or a GitHub Actions workflow with `ci: github-actions`). For GitHub Actions, set the repository variable `KEYSTONE_PIP_SPEC` to the wheel URL or `keystone-guardrails==<version>`.
+**5. Check in CI.** `keystone check` is gate stage G1. `sync` already wrote a gate pipeline (`Jenkinsfile.keystone` by default, or a GitHub Actions workflow with `ci: github-actions`). The GitHub Actions gate installs the Keystone version that wrote it; set the repository variable `KEYSTONE_VERSION` only to override that. On Jenkins, install Keystone on the agent with `install.sh`.
 
 ## Day to day
 

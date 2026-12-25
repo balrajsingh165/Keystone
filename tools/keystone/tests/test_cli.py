@@ -575,3 +575,10 @@ def test_a_fully_covered_repository_reports_nothing_unchecked(
     (repo / "app.py").write_text('"""App."""\n', encoding="utf-8")
     assert run(repo, "init", "--tools", "codex") == EXIT_OK
     assert "Not checked" not in capsys.readouterr().out
+
+
+def test_version_flag_prints_the_release(capsys: pytest.CaptureFixture, src: Source) -> None:
+    with pytest.raises(SystemExit) as stop:
+        main(["--version"])
+    assert stop.value.code == 0
+    assert capsys.readouterr().out.strip() == f"keystone {src.version}"

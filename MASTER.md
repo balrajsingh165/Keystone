@@ -325,8 +325,11 @@ keystone/
 │   ├── create-node-api/SKILL.md
 │   └── create-rust-service/SKILL.md
 ├── .github/workflows/
-│   ├── release.yml                # tag vX.Y.Z: lint, test, build, GitHub Release
-│   └── docs.yml                   # manual: publish the documentation site
+│   ├── ci.yml                     # every push: lint, tests, rule tests, docs build
+│   └── release.yml                # tag vX.Y.Z: executables per platform, GitHub Release
+├── install.sh, install.ps1        # one-line installers for the released executable
+├── action.yml                     # GitHub Action that installs the executable
+├── vercel.json                    # documentation site build on Vercel
 ├── mkdocs.yml                     # documentation site settings
 ├── website/                       # documentation site pages (hand-maintained)
 ├── tools/
@@ -2499,12 +2502,13 @@ These must be answered in Phase 0.
 
 ### 21.4 Distribution and release
 
-- The package is published as `keystone-guardrails`; the command is `keystone`. The name `keystone` on public PyPI belongs to another project, so it must never be installed by that name.
-- A release is a tag `vX.Y.Z` that equals `VERSION`. `.github/workflows/release.yml` runs `keystone lint` and the tests, then `tools/keystone/release.py` builds the wheel and sdist with the central content bundled in `keystone/central`, and attaches them to a GitHub Release. When `KEYSTONE_INDEX_URL` is set, it also uploads them to the internal package index.
+- Keystone ships as a standalone executable for Linux (x64, arm64), macOS (arm64, x64) and Windows (x64). Each carries its own runtime and the content of its version, so a team in any language installs it without Python, Node or a checkout.
+- A release is a tag `vX.Y.Z` that equals `VERSION`. `.github/workflows/release.yml` runs `keystone lint` and the tests, builds each executable with `tools/keystone/release.py --binary` on its own platform, runs it in an empty repository, and attaches the executables, `install.sh`, `install.ps1`, `SHA256SUMS`, and a wheel and sdist to a GitHub Release. Running the workflow by hand is a dry run that publishes nothing.
+- People install with `install.sh` or `install.ps1`, which pick the right executable, check its SHA-256 and put `keystone` on the PATH. CI on GitHub uses `action.yml`; any other CI runs `install.sh`. Python users may install the wheel, as `keystone-guardrails`, never `keystone`.
 - The CLI finds its content from `--source`, then `KEYSTONE_SOURCE`, then a checkout of this repository, then the bundled copy.
-- Teams pin an exact version. The GitHub Actions gate installs `KEYSTONE_PIP_SPEC` and fails when it is unset.
-- Keystone is not published to public PyPI: the rules are organisation-internal, and a public package invites dependency confusion.
-- The documentation site in `website/` is built with MkDocs Material and published by the manual `docs.yml` workflow; it is hand-maintained and carries no generated header.
+- Teams pin an exact version. Supported versions are the current minor and the one before.
+- Keystone is not published to a package registry: a GitHub Release serves every language and platform from one place, and the name `keystone` on public PyPI belongs to another project.
+- The documentation site in `website/` is built with MkDocs Material on Vercel, configured by `vercel.json` and pinned by `requirements-docs.txt`; it is hand-maintained and carries no generated header.
 
 ### 21.3 Changelog
 
@@ -2512,4 +2516,4 @@ These must be answered in Phase 0.
 |---|---|---|
 | 0.1.0 | 2026-12-25 | First draft: 69 rules, 7 skills, sync tool, gate, evaluation set, governance and rollout |
 | 0.2.0 | 2026-12-25 | Renamed to Keystone. Added 11 core rules (Keystone standard, docstrings, readability, performance), raised the core cap to 35, made CORE-013 Must and retired CORE-017. Added Go, Node.js and Rust packs, a generic pack, three skills, the docstring index and code audit, skip flags, per-repository SCM, CI and gate mode, and stack detection. Not yet adopted by any team, so released as a minor version |
-| 0.3.0 | 2026-12-25 | Adoption without loss: hand-written AGENTS.md, CLAUDE.md, Copilot and Cursor files are kept and linked to the rules, a hand-written PR template and team skills are kept. `keystone audit --update-baseline` accepts existing findings. The index splits by folder above `index.max_kb`. Minified, generated and build-output files are skipped. Detection reads `requirements*.txt`, `setup.cfg` and `Pipfile`, lists folders of one stack once, and reports code that no stack pack checks. Quieter gate: one CORE-027 finding per recursive function, CORE-032 flags `getattr` only when the result is called, CORE-008 flags only broad Python exceptions. Keystone's own CI runs lint, tests, Semgrep rule tests and the docs build |
+| 0.3.0 | 2026-12-25 | Adoption without loss: hand-written AGENTS.md, CLAUDE.md, Copilot and Cursor files are kept and linked to the rules, a hand-written PR template and team skills are kept. `keystone audit --update-baseline` accepts existing findings. The index splits by folder above `index.max_kb`. Minified, generated and build-output files are skipped. Detection reads `requirements*.txt`, `setup.cfg` and `Pipfile`, lists folders of one stack once, and reports code that no stack pack checks. Quieter gate: one CORE-027 finding per recursive function, CORE-032 flags `getattr` only when the result is called, CORE-008 flags only broad Python exceptions. Keystone's own CI runs lint, tests, Semgrep rule tests and the docs build. Released as standalone executables with one-line installers and a GitHub Action, so no Python is needed; the docs site builds on Vercel |

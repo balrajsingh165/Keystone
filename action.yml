@@ -1,0 +1,34 @@
+name: Keystone
+description: Install the Keystone CLI so later steps can run keystone check, index or audit.
+author: Keystone
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  version:
+    description: Release tag to install, such as v0.3.0. Pin it to the version in keystone.yaml.
+    required: false
+    default: latest
+
+runs:
+  using: composite
+  steps:
+    - name: Install Keystone (Linux, macOS)
+      if: runner.os != 'Windows'
+      shell: bash
+      env:
+        KEYSTONE_VERSION: ${{ inputs.version }}
+        KEYSTONE_INSTALL_DIR: ${{ runner.temp }}/keystone-bin
+      run: |
+        sh "$GITHUB_ACTION_PATH/install.sh"
+        echo "$KEYSTONE_INSTALL_DIR" >> "$GITHUB_PATH"
+    - name: Install Keystone (Windows)
+      if: runner.os == 'Windows'
+      shell: pwsh
+      env:
+        KEYSTONE_VERSION: ${{ inputs.version }}
+        KEYSTONE_INSTALL_DIR: ${{ runner.temp }}\keystone-bin
+      run: |
+        & "$env:GITHUB_ACTION_PATH\install.ps1"
+        Add-Content -Path $env:GITHUB_PATH -Value $env:KEYSTONE_INSTALL_DIR

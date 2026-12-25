@@ -3,14 +3,15 @@ name: release
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  release:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,21 +20,93 @@ jobs:
       - name: Install
         run: pip install -e "tools/keystone[dev]"
       - name: Version matches tag
+        if: github.ref_type == 'tag'
         run: test "v$(cat VERSION)" = "${GITHUB_REF_NAME}"
       - name: Lint central content
         run: keystone lint
       - name: Tests
         run: pytest tools/keystone/tests -q
+
+  binaries:
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-22.04, name: keystone-linux-x64 }
+          - { os: ubuntu-22.04-arm, name: keystone-linux-arm64 }
+          - { os: macos-15, name: keystone-macos-arm64 }
+          - { os: macos-15-intel, name: keystone-macos-x64 }
+          - { os: windows-latest, name: keystone-windows-x64 }
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e "tools/keystone[release]"
+      - name: Build the executable
+        run: python tools/keystone/release.py --binary "${{ matrix.name }}"
+      - name: Smoke test in an empty repository
+        run: |
+          BIN="$PWD/tools/keystone/dist/${{ matrix.name }}"
+          test -f "$BIN" || BIN="$BIN.exe"
+          mkdir "$RUNNER_TEMP/smoke" && cd "$RUNNER_TEMP/smoke"
+          git init -q
+          echo '{"name": "smoke"}' > package.json
+          "$BIN" --version
+          "$BIN" init --tools codex,claude-code
+          "$BIN" sync
+          "$BIN" check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: tools/keystone/dist/${{ matrix.name }}*
+          if-no-files-found: error
+
+  publish:
+    needs: binaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Build wheel and sdist with bundled content
-        run: python tools/keystone/release.py
+        run: |
+          pip install -e "tools/keystone[dev]"
+          python tools/keystone/release.py
+      - uses: actions/download-artifact@v4
+        with:
+          path: tools/keystone/dist
+          merge-multiple: true
+      - name: Add installers and checksums
+        working-directory: tools/keystone/dist
+        run: |
+          cp ../../../install.sh ../../../install.ps1 .
+          sha256sum * > SHA256SUMS
+          cat SHA256SUMS
       - name: GitHub release
+        if: github.ref_type == 'tag'
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "${GITHUB_REF_NAME}" tools/keystone/dist/* --title "Keystone ${GITHUB_REF_NAME}" --notes-file CHANGELOG.md
+      - name: Keep the files of a dry run
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-dry-run
+          path: tools/keystone/dist/*
       - name: Internal package index
-        if: ${{ vars.KEYSTONE_INDEX_URL != '' }}
+        if: github.ref_type == 'tag' && vars.KEYSTONE_INDEX_URL != ''
         env:
           TWINE_REPOSITORY_URL: ${{ vars.KEYSTONE_INDEX_URL }}
           TWINE_USERNAME: ${{ secrets.KEYSTONE_INDEX_USER }}
           TWINE_PASSWORD: ${{ secrets.KEYSTONE_INDEX_TOKEN }}
-        run: pip install twine && twine upload tools/keystone/dist/*
+        run: pip install twine && twine upload tools/keystone/dist/*.whl tools/keystone/dist/*.tar.gz
