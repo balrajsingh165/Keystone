@@ -1526,7 +1526,7 @@ First line of every generated Markdown file:
 | The pinned version is still supported (current minor or the one before) | `Keystone <v> is no longer supported. Merge the update PR.` |
 | `.keystone/repo.md` is within its cap | `repo.md is <n> lines; the cap is <cap>.` |
 | `.keystone/repo.md` and nested `AGENTS.md` files do not mention a non-overridable rule ID | `<file> refers to <ID>, which cannot be changed locally.` |
-| No skill folder exists that did not come from the central repository | `Unapproved skill: <path>.` |
+| `.keystone/skills` holds only genuine Keystone skills; in a tool's skill folder the team's own hand-written skills are allowed, but none may use an approved Keystone name without being that skill | `Unapproved skill: <path>.` |
 | `.keystone/index.md` and its parts match the current source, unless `index` is skipped | `Stale index. Run keystone index.` |
 | Every skip has a reason | `Config error: skip/reason` |
 
@@ -1595,7 +1595,7 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 
 `keystone index` gives the AI a map of the repository so it does not read the whole codebase.
 
-- It walks the repository's source files, skipping `.git`, dependency folders, build output, generated code, minified files (a `.min.` name or a line over 1,000 characters) and `index.exclude`. Test files are left out unless `index.include_tests: true`, because they are most of a large codebase and the AI rarely needs a map of them.
+- It walks the repository's source files, skipping `.git`, dependency folders, build output, generated code (a `DO NOT EDIT` banner in its first five lines), minified files (a `.min.` name or a line over 1,000 characters) and `index.exclude`. Test files are left out unless `index.include_tests: true`, because they are most of a large codebase and the AI rarely needs a map of them.
 - For each file it records the module docstring, then every class, type and public function or method with its signature and the first paragraph of its docstring.
 - Extraction per language: Python through its syntax tree; Java and Kotlin through Javadoc; TypeScript and JavaScript through JSDoc on exported declarations; Go through doc comments on exported identifiers; Rust through `///` and `//!`; C# through `///`. Other languages get a file list.
 - Output is `.keystone/index.md`, sorted by path, with the generated header. It is deterministic.
