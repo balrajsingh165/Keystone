@@ -1449,6 +1449,7 @@ skip:                             # every entry is optional; see section 10.13
   gate_stages: []                 # any of G3-G11, G13; G1, G2 and G12 cannot be skipped
 
 index:                            # optional, section 10.12
+  max_kb: 64                      # above this size the index is split by folder
   include: ["**/*"]
   exclude: []
 ```
@@ -1467,14 +1468,14 @@ stacks_by_path:
 | Command | Where it runs | What it does |
 |---|---|---|
 | `keystone init` | Team repository | Detects the stack from build files (section 10.14), asks for tools, and creates `keystone.yaml` and `.keystone/repo.md` |
-| `keystone sync` | Team repository | Renders all generated files. Safe to run repeatedly |
+| `keystone sync` | Team repository | Renders all generated files. Safe to run repeatedly. Never replaces a hand-written file (10.5 step 12) |
 | `keystone check` | Team repository, in CI | Fails if generated files are missing, stale or hand-edited; see 10.7 |
 | `keystone lint` | Central repository | Validates rules, skills, examples and templates; see 10.8 |
 | `keystone build` | Central repository | Renders every stack and tool combination into `dist/` for inspection |
 | `keystone propose` | Central repository, on release | Opens an update PR in every registered repository |
 | `keystone status` | Central repository | Prints the adoption report; see 10.10 |
 | `keystone index` | Team repository | Writes `.keystone/index.md` from docstrings and public signatures; see 10.12 |
-| `keystone audit` | Team repository, in CI | Fails on a public unit without a docstring or on an inline comment in changed files; see 10.12 |
+| `keystone audit` | Team repository, in CI | Fails on a public unit without a docstring or on an inline comment in changed files; `--update-baseline` accepts today's findings; see 10.12 |
 
 Every command accepts `--skip <name>` (repeatable) with the names in section 10.13.
 
@@ -1491,9 +1492,15 @@ Every command accepts `--skip <name>` (repeatable) with the names in section 10.
 9. Copy the stack's golden examples to `.keystone/examples/<stack>/`.
 10. Copy the PR template to the location the repository's `scm` expects. For its `ci`, write the gate pipeline, the gate scripts in `.keystone/gate/scripts/` and the organisation allow-list in `.keystone/allow-list.yaml`. Skip either when it is `none` or the feature is skipped.
 11. Write the docstring index `.keystone/index.md` (section 10.12), unless the `index` feature is skipped.
-12. Compute and write the header hash for every generated file (section 10.6).
-13. Delete generated files that this version no longer produces. Never delete a file that lacks the generated header.
-14. Print a summary: files written, unchanged, deleted, and any skips with their reason.
+12. Adopt hand-written files instead of replacing them. A file without the generated header is the team's:
+    - `AGENTS.md` in any folder: the rulebook is written to `.keystone/<same path>` instead, and the team's file gets a link block pointing at it. Generated tool files point at the moved rulebook.
+    - `CLAUDE.md`, `.github/copilot-instructions.md` or `.cursor/rules/keystone.mdc`: not written; the team's file gets a link block. For `CLAUDE.md` the block imports the rulebook with `@<path>`.
+    - The PR template: kept unchanged and reported.
+    - The link block is delimited by `<!-- keystone:link -->` and `<!-- /keystone:link -->`. Sync appends it once and afterwards rewrites only the text between the markers.
+    - Any other hand-written file at a generated path is left alone and reported, and sync exits 1.
+13. Compute and write the header hash for every generated file (section 10.6).
+14. Delete generated files that this version no longer produces. Never delete a file that lacks the generated header.
+15. Print a summary: files written, unchanged, deleted, linked and kept, and any skips with their reason.
 
 ### 10.6 Generated-file header
 
@@ -1515,11 +1522,12 @@ First line of every generated Markdown file:
 | `keystone.yaml` is valid | `Config error: <field>` |
 | Every expected generated file exists | `Missing: <path>. Run keystone sync.` |
 | Each file's content matches its header hash | `Hand-edited: <path>. Edit .keystone/repo.md or raise a rule proposal instead.` |
+| Every hand-written instruction file carries its current link block (10.5 step 12) | `Not linked: <path>. Run keystone sync.` |
 | The pinned version is still supported (current minor or the one before) | `Keystone <v> is no longer supported. Merge the update PR.` |
 | `.keystone/repo.md` is within its cap | `repo.md is <n> lines; the cap is <cap>.` |
 | `.keystone/repo.md` and nested `AGENTS.md` files do not mention a non-overridable rule ID | `<file> refers to <ID>, which cannot be changed locally.` |
 | No skill folder exists that did not come from the central repository | `Unapproved skill: <path>.` |
-| `.keystone/index.md` matches the current source, unless `index` is skipped | `Stale index. Run keystone index.` |
+| `.keystone/index.md` and its parts match the current source, unless `index` is skipped | `Stale index. Run keystone index.` |
 | Every skip has a reason | `Config error: skip/reason` |
 
 `check` prints every active skip on its last line, for example `Skipped: rule_groups=standard; gate_stages=G9 (reason: …)`, so a skip is never silent.
@@ -1587,10 +1595,11 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 
 `keystone index` gives the AI a map of the repository so it does not read the whole codebase.
 
-- It walks the repository's source files, skipping `.git`, dependency folders, build output, generated code and `index.exclude`. Test files are left out unless `index.include_tests: true`, because they are most of a large codebase and the AI rarely needs a map of them.
+- It walks the repository's source files, skipping `.git`, dependency folders, build output, generated code, minified files (a `.min.` name or a line over 1,000 characters) and `index.exclude`. Test files are left out unless `index.include_tests: true`, because they are most of a large codebase and the AI rarely needs a map of them.
 - For each file it records the module docstring, then every class, type and public function or method with its signature and the first paragraph of its docstring.
 - Extraction per language: Python through its syntax tree; Java and Kotlin through Javadoc; TypeScript and JavaScript through JSDoc on exported declarations; Go through doc comments on exported identifiers; Rust through `///` and `//!`; C# through `///`. Other languages get a file list.
 - Output is `.keystone/index.md`, sorted by path, with the generated header. It is deterministic.
+- Above `index.max_kb` (64 by default), `.keystone/index.md` becomes a table of folders and each folder gets its own part in `.keystone/index/<folder>.md`; a folder still over the limit is split by subfolder, up to four levels. The AI reads the table, then only the part it needs. Parts no longer produced are deleted.
 - `keystone check` fails when the index is stale.
 
 `keystone audit` enforces CORE-025 on new and changed files (`--base <ref>`; all files without it):
@@ -1598,6 +1607,7 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 - A public unit without a docstring fails. Test files are exempt from this check, but not from the comment check.
 - A comment that is not a docstring fails. Allowed: the generated header, tool directives (`noqa`, `type:`, `eslint-`, `@ts-`, `nolint`, `#[allow`, `pragma`, `go:` and `#!`), and the `Demonstrates:` and `File:` lines in golden examples.
 - Its failure messages follow section 11.2.
+- `keystone audit --update-baseline` records every current finding in `.keystone/audit-baseline.json`, by file and message without line numbers, so moving code does not reopen a finding. Afterwards only findings beyond the recorded count for a file fail. The team commits the baseline and shrinks it over time; it is how an existing codebase adopts CORE-025 without fixing everything first.
 
 ### 10.13 Skip flags
 
