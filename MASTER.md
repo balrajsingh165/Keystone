@@ -324,8 +324,13 @@ keystone/
 │   ├── create-go-service/SKILL.md
 │   ├── create-node-api/SKILL.md
 │   └── create-rust-service/SKILL.md
+├── .github/workflows/
+│   ├── release.yml                # tag vX.Y.Z: lint, test, build, GitHub Release
+│   └── docs.yml                   # manual: publish the documentation site
+├── mkdocs.yml                     # documentation site settings
+├── website/                       # documentation site pages (hand-maintained)
 ├── tools/
-│   └── keystone/                  # the CLI and its tests
+│   └── keystone/                  # the CLI, its tests, and release.py
 ├── gate/
 │   ├── semgrep/
 │   ├── archunit/
@@ -334,7 +339,8 @@ keystone/
 │   ├── golangci/
 │   ├── clippy/
 │   ├── scripts/
-│   └── pipeline/
+│   ├── pipeline/
+│   └── allow-list.yaml
 ├── evals/
 │   ├── tasks/{java,react,python,go,node,rust}/
 │   ├── fixtures/{java-service,react-app,python-service,go-service,node-service,rust-service}/
@@ -2476,6 +2482,15 @@ These must be answered in Phase 0.
 10. Who is the sponsor?
 11. Are the Go, Node.js and Rust versions and frameworks in section 1.2 right, and who owns each of those packs?
 12. Which teams need a full pack for a language that today gets the generic pack?
+
+### 21.4 Distribution and release
+
+- The package is published as `keystone-guardrails`; the command is `keystone`. The name `keystone` on public PyPI belongs to another project, so it must never be installed by that name.
+- A release is a tag `vX.Y.Z` that equals `VERSION`. `.github/workflows/release.yml` runs `keystone lint` and the tests, then `tools/keystone/release.py` builds the wheel and sdist with the central content bundled in `keystone/central`, and attaches them to a GitHub Release. When `KEYSTONE_INDEX_URL` is set, it also uploads them to the internal package index.
+- The CLI finds its content from `--source`, then `KEYSTONE_SOURCE`, then a checkout of this repository, then the bundled copy.
+- Teams pin an exact version. The GitHub Actions gate installs `KEYSTONE_PIP_SPEC` and fails when it is unset.
+- Keystone is not published to public PyPI: the rules are organisation-internal, and a public package invites dependency confusion.
+- The documentation site in `website/` is built with MkDocs Material and published by the manual `docs.yml` workflow; it is hand-maintained and carries no generated header.
 
 ### 21.3 Changelog
 

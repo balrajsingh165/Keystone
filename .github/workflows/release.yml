@@ -1,0 +1,39 @@
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -e "tools/keystone[dev]"
+      - name: Version matches tag
+        run: test "v$(cat VERSION)" = "${GITHUB_REF_NAME}"
+      - name: Lint central content
+        run: keystone lint
+      - name: Tests
+        run: pytest tools/keystone/tests -q
+      - name: Build wheel and sdist with bundled content
+        run: python tools/keystone/release.py
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" tools/keystone/dist/* --title "Keystone ${GITHUB_REF_NAME}" --notes-file CHANGELOG.md
+      - name: Internal package index
+        if: ${{ vars.KEYSTONE_INDEX_URL != '' }}
+        env:
+          TWINE_REPOSITORY_URL: ${{ vars.KEYSTONE_INDEX_URL }}
+          TWINE_USERNAME: ${{ secrets.KEYSTONE_INDEX_USER }}
+          TWINE_PASSWORD: ${{ secrets.KEYSTONE_INDEX_TOKEN }}
+        run: pip install twine && twine upload tools/keystone/dist/*
