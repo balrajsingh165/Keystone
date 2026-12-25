@@ -51,6 +51,10 @@ if ($env:GITHUB_ACTIONS -ne 'true') {
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
     if (-not (($userPath -split ';') -contains $dir)) {
         [Environment]::SetEnvironmentVariable('Path', ($userPath.TrimEnd(';') + ';' + $dir).TrimStart(';'), 'User')
-        Write-Host "Added $dir to your PATH. Open a new terminal to use keystone."
+        Write-Host "Added $dir to your user PATH."
     }
+    if (-not (($env:Path -split ';') -contains $dir)) {
+        $env:Path = ($env:Path.TrimEnd(';') + ';' + $dir)
+    }
+    Write-Host "Run: keystone init"
 }
