@@ -8,3 +8,4 @@ dist/
 build/
 tools/keystone/keystone/central/
 site/
+.docs-venv/
