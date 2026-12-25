@@ -1,0 +1,90 @@
+# Security scan
+
+`keystone scan` checks a repository for security problems and writes a report a developer can fix from and an auditor can file. It runs entirely on your machine: no code, dependency list or finding is sent anywhere.
+
+```bash
+keystone scan
+```
+
+```text
+CRITICAL KS-SECRET-001  config/settings.py:12  AWS access key in source
+HIGH     KS-PY-004      app/orders.py:41  SQL query built from strings
+HIGH     GHSA-xxxx-xxxx  package-lock.json:210  lodash 4.17.20 has a known vulnerability
+3 finding(s): 1 critical, 2 high, 0 medium, 0 low. 412 files, 318 dependencies scanned.
+Report: keystone-report/keystone-scan.pdf
+Report: keystone-report/keystone-scan.html
+Report: keystone-report/keystone-scan.sarif
+```
+
+## What it checks
+
+| Check | Finds |
+|---|---|
+| Code | SQL, command and code injection, unsafe deserialisation, weak hashing and ciphers, disabled certificate checks, cross-site scripting sinks, open redirects and missing timeouts in Python, JavaScript and TypeScript, Java, Kotlin, Go and C# |
+| Secrets | Cloud and service keys, tokens, private keys, JWTs, passwords in URLs and hard-coded credentials in any text file. Values are masked in every report |
+| Dependencies | Packages with a published vulnerability, read from lockfiles and manifests for npm, Python, Go, Rust, Java, Ruby, PHP and .NET |
+
+Every finding has a rule, a CWE and an OWASP category, the code around the line with the line itself highlighted, why it matters, how to fix it and a safer code example. Dependency findings name the installed version, the first fixed version and the command that upgrades it.
+
+## Reports
+
+| Format | Use |
+|---|---|
+| PDF | Audit evidence: cover with the overall rating, executive summary, findings index with page numbers, one section per finding, method appendix |
+| HTML | The same report in one self-contained file, with filters by severity and check |
+| SARIF | Code-scanning dashboards and pull request annotations |
+| JSON | Your own reporting |
+
+Choose them with `--format pdf,html,sarif,json` and the folder with `--out`.
+
+## The vulnerability database
+
+The dependency check uses a local database of advisories in the open OSV format. Load it once, then refresh it as often as your policy asks:
+
+=== "Machine with internet access"
+
+    ```bash
+    keystone vulndb update
+    ```
+
+    This downloads the public advisory archive for each ecosystem. It sends nothing about your code.
+
+=== "Machine without internet access"
+
+    Download the archives on another machine, for example `npm/all.zip` and `PyPI/all.zip` from the OSV public bucket, copy them across, then:
+
+    ```bash
+    keystone vulndb import npm-all.zip PyPI-all.zip
+    ```
+
+`keystone vulndb status` shows how many advisories the database holds and when it was updated. The database lives in `~/.keystone/vulndb.sqlite`; point elsewhere with `--db` or `KEYSTONE_VULNDB`, for example to a shared read-only copy.
+
+Without a database the dependency check is skipped and the report says so.
+
+## In CI
+
+```bash
+keystone scan --format sarif,pdf --fail-on high
+```
+
+The run exits 1 when a finding is high or critical. Use `--fail-on critical` to start softer, or `none` to report only.
+
+To adopt the scan on an existing codebase without fixing everything first, accept today's findings once:
+
+```bash
+keystone scan --update-baseline
+```
+
+This writes `.keystone/scan-baseline.json`. Commit it. Later scans report only new findings and say how many the baseline accepted. Fingerprints survive code moving to another line.
+
+## Options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--format` | `pdf,html,sarif` | Report formats: `pdf`, `html`, `sarif`, `json` |
+| `--out` | `keystone-report` | Report folder; always left out of the scan |
+| `--fail-on` | `high` | Exit 1 at this severity or worse: `critical`, `high`, `medium`, `low`, `info`, `none` |
+| `--checks` | `code,secret,dependency` | Which checks to run |
+| `--exclude` | | Glob of paths to skip, repeatable, for example `--exclude "tests/fixtures/*"` |
+| `--db` | `~/.keystone/vulndb.sqlite` | Vulnerability database file |
+| `--update-baseline` | | Accept every current finding |

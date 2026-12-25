@@ -1404,7 +1404,7 @@ The `keystone` CLI turns the central repository into the right files in each tea
 - Python `{{PYTHON_VERSION}}`, one package named `keystone`, installable from the internal package index.
 - Dependencies limited to a YAML parser, a template renderer and a JSON Schema validator. Each must be on the approved list (CORE-003).
 - Section 7 shows templates in Handlebars-style notation for readability. The implementation may use any renderer, provided the rendered output matches.
-- No network access except in `propose` and `status`, which call the `{{SCM}}` API.
+- No network access except in `propose` and `status`, which call the `{{SCM}}` API, and `vulndb update`, which downloads public advisory files and sends nothing about any repository. `scan` never opens a network connection.
 - Any `--skip` value on the command line is added to the repository's `skip` block for that run.
 - Output is deterministic: the same inputs produce byte-identical files. No timestamps in generated files.
 - The tool follows the Python rules in section 6.4 and passes the gate in section 11.
@@ -1483,6 +1483,8 @@ stacks_by_path:
 | `keystone status` | Central repository | Prints the adoption report; see 10.10 |
 | `keystone index` | Team repository | Writes `.keystone/index.md` from docstrings and public signatures; see 10.12 |
 | `keystone audit` | Team repository, in CI | Fails on a public unit without a docstring or on an inline comment in changed files; `--update-baseline` accepts today's findings; see 10.12 |
+| `keystone scan` | Team repository, locally or in CI | Offline security scan of code, secrets and dependencies; writes PDF, HTML, SARIF and JSON reports; see 10.15 |
+| `keystone vulndb` | Any machine | `status`, `import <files>` or `update` the local vulnerability database used by `scan`; see 10.15 |
 
 Every command accepts `--skip <name>` (repeatable) with the names in section 10.13.
 
@@ -1652,6 +1654,30 @@ Never skippable: rules with `overridable: false`, stage G1 (drift), stage G2 (se
 When markers sit in more than one top-level folder and the folders differ in stack, `init` proposes `stacks_by_path`; folders that all share one stack are listed once, at the root.
 
 `init` and `audit` also name code that no stack pack checks, such as `.sol` or `.kt` files, with a count per file type. That code gets the generic rules and the index only.
+
+### 10.15 Security scan
+
+`keystone scan` finds security problems in a repository and writes reports that say, for each one, where it is, why it matters and how to fix it. It runs entirely on the machine it is started on: no code, dependency list or finding is sent anywhere.
+
+| Check | What it finds | Source |
+|---|---|---|
+| `code` | Injection (SQL, OS command, code), unsafe deserialisation, weak hashing and ciphers, disabled certificate checks, cross-site scripting sinks, open redirects, missing timeouts. Python, JavaScript and TypeScript, Java, Kotlin, Go and C# | Built-in rules, each with a CWE, an OWASP category, an explanation, a fix and a safer code example |
+| `secret` | Cloud and service keys, tokens, private keys, JWTs, passwords in URLs and hard-coded credentials, in any text file | Built-in patterns with an entropy check; the value is masked in every report |
+| `dependency` | Packages with a published vulnerability, from `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, `requirements*.txt`, `Pipfile.lock`, `poetry.lock`, `uv.lock`, `go.mod`, `Cargo.lock`, `pom.xml`, `build.gradle(.kts)`, `Gemfile.lock`, `composer.lock` and `packages.lock.json` | The local vulnerability database, in OSV format; the fixed version and the upgrade command are given |
+
+Rules:
+
+1. `scan` reads files only. It skips build output, dependency folders, virtual environments, binary files, minified bundles and files over 1 MB, and any path given with `--exclude`. The report folder is always excluded.
+2. The dependency check matches against a local database only (`~/.keystone/vulndb.sqlite`, or `KEYSTONE_VULNDB`, or `--db`). `keystone vulndb import <files>` loads OSV archives that were downloaded elsewhere, for machines without internet access. `keystone vulndb update` downloads the public per-ecosystem archives itself. When there is no database, the check is skipped and the report says so.
+3. Reports go to `--out` (default `keystone-report/`) in the formats given by `--format` (default `pdf,html,sarif`):
+   - **PDF**: cover with the overall rating, executive summary with severity counts, a chart by check and the most affected files and weakness types, an index of findings with page numbers, one page section per finding with the code around the line, the flagged line highlighted, why it matters, how to fix and safer code, and an appendix on method and coverage.
+   - **HTML**: the same content in one self-contained file, with filters by severity and check.
+   - **SARIF 2.1.0**: for code-scanning dashboards and pull request annotations.
+   - **JSON**: the full result, for custom reporting.
+4. The exit code is 1 when a finding is at or above `--fail-on` (default `high`; `none` never fails), else 0.
+5. `--update-baseline` accepts every current finding into `.keystone/scan-baseline.json`, by a fingerprint that survives line moves. Later scans report only new findings and give the accepted count.
+6. Secret values never appear in any report, console line or baseline: only their first four characters followed by `****`.
+7. Severity: for code and secrets it is set by the rule; for dependencies it comes from the advisory's CVSS v3 base score (9.0 critical, 7.0 high, 4.0 medium, below that low), or its published rating when there is no score.
 
 ---
 

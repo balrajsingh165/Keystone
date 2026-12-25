@@ -115,6 +115,7 @@ nav:
   - Configuration: configuration.md
   - Skips and gate modes: skips-and-gate.md
   - CLI reference: cli.md
+  - Security scan: security-scan.md
   - Rules: rules.md
   - FAQ and troubleshooting: faq.md
   - Maintainers and release: maintainers.md
