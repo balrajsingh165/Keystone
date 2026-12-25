@@ -2,4 +2,4 @@
 
 ---
 
-Release notes for each tag are also attached to its [GitHub Release](https://github.com/balrajsingh165/Keystone/releases). How releases are made: [Release and distribution](maintainers/release.md).
+Release files for each tag are on the [GitHub Releases page](https://github.com/balrajsingh165/Keystone/releases).

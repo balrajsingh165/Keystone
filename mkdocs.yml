@@ -1,5 +1,5 @@
 site_name: Keystone
-site_description: AI Code Guardrails — one rulebook for every AI coding tool, every stack, every repository.
+site_description: One set of rules for every AI coding tool, every stack and every repository, checked in CI.
 site_url: https://docs-keystone.fortiqo.xyz/
 repo_url: https://github.com/balrajsingh165/Keystone
 repo_name: Keystone
@@ -65,10 +65,6 @@ hooks:
 watch:
   - hooks
   - rules
-  - skills
-  - examples
-  - docs
-  - gate/semgrep
   - tools/keystone/catalogue.yaml
   - CHANGELOG.md
 
@@ -123,87 +119,11 @@ plugins:
 
 nav:
   - Home: index.md
-  - Getting started:
-      - getting-started/index.md
-      - Concepts: getting-started/concepts.md
-      - Installation: getting-started/installation.md
-      - Quickstart: getting-started/quickstart.md
-      - What gets generated: getting-started/generated-files.md
-      - "Tutorial: a Python service": getting-started/tutorial-python.md
-      - "Tutorial: a monorepo": getting-started/tutorial-monorepo.md
-  - Guides:
-      - guides/index.md
-      - Configure:
-          - keystone.yaml: guides/configuration.md
-          - Skip flags and gate modes: guides/skips-and-modes.md
-          - Monorepos and stack detection: guides/monorepos.md
-      - Code quality:
-          - Docstring index: guides/docstring-index.md
-          - Code audit: guides/code-audit.md
-          - Linters per stack: guides/linters.md
-      - Pipeline:
-          - Pipeline gate: guides/pipeline-gate.md
-          - CI cookbook: guides/ci-cookbook.md
-          - Gate scripts G8–G11: guides/gate-scripts.md
-      - Stacks:
-          - guides/stacks/index.md
-          - Java: guides/stacks/java.md
-          - React: guides/stacks/react.md
-          - Python: guides/stacks/python.md
-          - Go: guides/stacks/go.md
-          - Node.js: guides/stacks/node.md
-          - Rust: guides/stacks/rust.md
-          - Generic: guides/stacks/generic.md
-      - AI tools:
-          - guides/ai-tools/index.md
-          - Claude Code: guides/ai-tools/claude-code.md
-          - GitHub Copilot: guides/ai-tools/copilot.md
-          - Codex: guides/ai-tools/codex.md
-          - Cursor: guides/ai-tools/cursor.md
-      - Working day to day:
-          - Specs and PRs: guides/specs-and-prs.md
-          - Using skills: guides/skills.md
-          - Security model: guides/security-model.md
-      - Help:
-          - Troubleshooting: guides/troubleshooting.md
-          - FAQ: guides/faq.md
-  - Reference:
-      - reference/index.md
-      - CLI: reference/cli.md
-      - Cheat sheet: reference/cheat-sheet.md
-      - Rules catalogue:
-          - reference/rules/index.md
-          - Core: reference/rules/core.md
-          - Java: reference/rules/java.md
-          - React: reference/rules/react.md
-          - Python: reference/rules/python.md
-          - Go: reference/rules/go.md
-          - Node.js: reference/rules/node.md
-          - Rust: reference/rules/rust.md
-      - Skills: reference/skills.md
-      - Golden examples: reference/examples.md
-      - Schemas: reference/schemas.md
-      - Generated-file header: reference/header.md
-      - Central repository layout: reference/layout.md
-      - Glossary: reference/glossary.md
-  - Maintainers:
-      - maintainers/index.md
-      - Architecture: maintainers/architecture.md
-      - MASTER.md and regeneration: maintainers/master-md.md
-      - Adding or changing a rule: maintainers/rules.md
-      - Adding a stack pack: maintainers/stack-pack.md
-      - Testing: maintainers/testing.md
-      - Evaluation set: maintainers/evaluation.md
-      - Release and distribution: maintainers/release.md
-      - Deploying these docs: maintainers/docs-site.md
-      - Policies:
-          - Governance: maintainers/governance.md
-          - Security and compliance: maintainers/security.md
-          - Metrics: maintainers/metrics.md
-          - Rollout plan: maintainers/rollout-plan.md
-          - Risk register: maintainers/risks.md
-  - Rollout:
-      - rollout/index.md
-      - Adoption guide for teams: rollout/adoption.md
-      - Pilot announcement: rollout/pilot-announcement.md
+  - Install and quick start: install.md
+  - Configuration: configuration.md
+  - Skips and gate modes: skips-and-gate.md
+  - CLI reference: cli.md
+  - Rules: rules.md
+  - FAQ and troubleshooting: faq.md
+  - Maintainers and release: maintainers.md
   - Changelog: changelog.md

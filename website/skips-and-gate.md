@@ -1,0 +1,80 @@
+# Skips and gate modes
+
+Anything can be switched off, as long as you give a reason. Security controls are the exception.
+
+## Skipping
+
+For every run, in `keystone.yaml`:
+
+```yaml
+skip:
+  reason: "Legacy module, migration planned for Q3"
+  rule_groups: [standard]
+  features: [examples]
+  gate_stages: [G7]
+```
+
+For one run, on the command line (before or after the command, repeatable):
+
+```bash
+keystone sync --skip standard --skip G9 --reason "Spike branch, not for merge"
+```
+
+!!! warning
+    A one-run skip makes `sync` and `check` disagree: `check` without the same `--skip` reports `Stale: AGENTS.md`. Put lasting skips in `keystone.yaml`.
+
+| Kind | Names | Turns off |
+|---|---|---|
+| Rule group | `standard` | The Keystone standard rules (small functions, nesting, no recursion, bounded loops, ...) |
+| | `docstrings` | The docstring rules and `keystone audit` |
+| | `readability` | The naming rule |
+| | `performance` | The no-repeated-work rule |
+| Feature | `index` | `.keystone/index.md` and its freshness check |
+| | `examples`, `skills`, `pr_template` | Those files |
+| | `semgrep` | `.keystone/gate/semgrep/` (G4 has nothing to run) |
+| | `pipeline` | The gate pipeline, gate scripts and allow-list |
+| Gate stage | `G3`–`G11`, `G13` | That stage |
+
+The `base` group cannot be skipped. Every skip without a reason fails with `Config error: skip/reason: every skip needs a reason`. Active skips are printed on the last line of every `sync` and `check`.
+
+## Never skippable
+
+G1 (drift), G2 (secrets), G12 (human approval), and every rule marked locked:
+
+<!-- ks:locked -->
+
+## Gate stages
+
+| Stage | Checks | Stage | Checks |
+|---|---|---|---|
+| G1 | `keystone check` (drift) | G8 | New dependencies, vulnerabilities |
+| G2 | Secrets (gitleaks) | G9 | API contract changes |
+| G3 | `commands.lint` | G10 | PR hygiene (size, description) |
+| G4 | Semgrep pattern rules | G11 | AI reviewer (advisory, never blocks) |
+| G5 | Architecture tests | G12 | Human approval in your SCM |
+| G6 | `commands.test`, coverage | G13 | `keystone audit` (docstrings, comments) |
+| G7 | Duplication | | |
+
+Checks apply to new and changed code only.
+
+## Gate modes
+
+| Mode | Effect |
+|---|---|
+| `observe` | Nothing blocks; results go to the platform team. Default for new repositories |
+| `warn` | Results are shown; nothing blocks except secrets |
+| `block` | Must-rule failures block the merge |
+| `off` | Every skippable stage is off; G1 still warns and G2 still blocks |
+
+Move each check on its own, from observe to warn to block, once its false positives are low:
+
+```yaml
+gate_mode: warn
+gate_modes: {G4: block, G13: block}
+```
+
+Only `G3`–`G11` and `G13` can appear in `gate_modes`.
+
+## Waivers
+
+To merge one PR with one failing rule, request a waiver in the PR: rule ID, reason, ticket, and an expiry at most 30 days away, approved by the stack owner. Secrets can never be waived.
