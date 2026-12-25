@@ -1581,7 +1581,7 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 
 `keystone index` gives the AI a map of the repository so it does not read the whole codebase.
 
-- It walks the repository's source files, skipping `.git`, dependency folders, build output, generated code and `index.exclude`.
+- It walks the repository's source files, skipping `.git`, dependency folders, build output, generated code and `index.exclude`. Test files are left out unless `index.include_tests: true`, because they are most of a large codebase and the AI rarely needs a map of them.
 - For each file it records the module docstring, then every class, type and public function or method with its signature and the first paragraph of its docstring.
 - Extraction per language: Python through its syntax tree; Java and Kotlin through Javadoc; TypeScript and JavaScript through JSDoc on exported declarations; Go through doc comments on exported identifiers; Rust through `///` and `//!`; C# through `///`. Other languages get a file list.
 - Output is `.keystone/index.md`, sorted by path, with the generated header. It is deterministic.
