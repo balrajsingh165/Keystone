@@ -558,6 +558,7 @@ def test_init_and_audit_report_code_that_no_stack_pack_checks(
     for name in ("Vault.sol", "Token.sol"):
         (repo / "contracts" / name).write_text("contract X {}\n", encoding="utf-8")
     (repo / "contracts" / "Build.kt").write_text("fun main() {}\n", encoding="utf-8")
+    (repo / "deploy.sh").write_text("echo deploy\n", encoding="utf-8")
     assert run(repo, "init", "--tools", "codex") == EXIT_OK
     output = capsys.readouterr().out
     assert "Not checked by any stack pack: 2 .sol, 1 .kt file(s)." in output
