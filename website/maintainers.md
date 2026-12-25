@@ -62,4 +62,4 @@ mkdocs serve        # preview
 mkdocs build --strict
 ```
 
-Pages live in `website/`. `hooks/rules_pages.py` generates the [Rules](rules.md) page from `rules/*.yaml` at build time. Vercel builds and serves the site from `main` using `vercel.json`: import the repository in Vercel, keep the root directory as the repository root, and add the domain `docs-keystone.fortiqo.xyz` there. Every push to `main` redeploys; pull requests get preview links.
+Pages live in `website/`. `hooks/rules_pages.py` generates the [Rules](rules.md) page from `rules/*.yaml` at build time. Vercel builds and serves the site from `main` using `vercel.json`: import the repository in Vercel, keep the root directory as the repository root, and add the domain `keystone.fortiqo.xyz` there. Every push to `main` redeploys; pull requests get preview links.

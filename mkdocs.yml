@@ -1,6 +1,6 @@
 site_name: Keystone
 site_description: One set of rules for every AI coding tool, every stack and every repository, checked in CI.
-site_url: https://docs-keystone.fortiqo.xyz/
+site_url: https://keystone.fortiqo.xyz/
 repo_url: https://github.com/balrajsingh165/Keystone
 repo_name: Keystone
 docs_dir: website
