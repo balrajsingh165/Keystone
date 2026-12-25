@@ -89,7 +89,7 @@ jobs:
       - name: Add installers and checksums
         working-directory: tools/keystone/dist
         run: |
-          cp ../../../install.sh ../../../install.ps1 .
+          cp ../../../install.sh ../../../install.ps1 ../../../LICENSE ../../../NOTICE .
           sha256sum * > SHA256SUMS
           cat SHA256SUMS
       - name: GitHub release

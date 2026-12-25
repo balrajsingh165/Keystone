@@ -327,6 +327,7 @@ keystone/
 ├── .github/workflows/
 │   ├── ci.yml                     # every push: lint, tests, rule tests, docs build
 │   └── release.yml                # tag vX.Y.Z: executables per platform, GitHub Release
+├── LICENSE, NOTICE                # Apache License 2.0 and the copyright notice
 ├── install.sh, install.ps1        # one-line installers for the released executable
 ├── action.yml                     # GitHub Action that installs the executable
 ├── vercel.json                    # documentation site build on Vercel
@@ -2504,10 +2505,11 @@ These must be answered in Phase 0.
 ### 21.4 Distribution and release
 
 - Keystone ships as a standalone executable for Linux (x64, arm64), macOS (arm64, x64) and Windows (x64). Each carries its own runtime and the content of its version, so a team in any language installs it without Python, Node or a checkout.
-- A release is a tag `vX.Y.Z` that equals `VERSION`. `.github/workflows/release.yml` runs `keystone lint` and the tests, builds each executable with `tools/keystone/release.py --binary` on its own platform, runs it in an empty repository, and attaches the executables, `install.sh`, `install.ps1`, `SHA256SUMS`, and a wheel and sdist to a GitHub Release. Running the workflow by hand is a dry run that publishes nothing.
+- A release is a tag `vX.Y.Z` that equals `VERSION`. `.github/workflows/release.yml` runs `keystone lint` and the tests, builds each executable with `tools/keystone/release.py --binary` on its own platform, runs it in an empty repository, and attaches the executables, `install.sh`, `install.ps1`, `LICENSE`, `NOTICE`, `SHA256SUMS`, and a wheel and sdist to a GitHub Release. Running the workflow by hand is a dry run that publishes nothing.
 - People install with `install.sh` or `install.ps1`, which pick the right executable, check its SHA-256 and put `keystone` on the PATH. CI on GitHub uses `action.yml`; any other CI runs `install.sh`. Python users may install the wheel, as `keystone-guardrails`, never `keystone`.
 - The CLI finds its content from `--source`, then `KEYSTONE_SOURCE`, then a checkout of this repository, then the bundled copy.
 - Teams pin an exact version. Supported versions are the current minor and the one before.
+- Keystone is licensed under the Apache License, Version 2.0 (`LICENSE`, `NOTICE`). Teams may use, change and redistribute it, including inside closed internal systems, provided they keep the licence and notice.
 - Keystone is not published to a package registry: a GitHub Release serves every language and platform from one place, and the name `keystone` on public PyPI belongs to another project.
 - The documentation site in `website/` is built with MkDocs Material on Vercel, configured by `vercel.json` and pinned by `requirements-docs.txt`; it is hand-maintained and carries no generated header.
 

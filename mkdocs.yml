@@ -5,7 +5,7 @@ repo_url: https://github.com/balrajsingh165/Keystone
 repo_name: Keystone
 docs_dir: website
 edit_uri: ""
-copyright: Keystone is a <a href="https://fortiqo.xyz">Fortiqo</a> product · AI Code Guardrails
+copyright: Keystone is a <a href="https://fortiqo.xyz">Fortiqo</a> product · AI Code Guardrails · Apache-2.0
 
 theme:
   name: material
