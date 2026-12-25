@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Keystone">
+  <title>Keystone</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4f46e5"/>
+      <stop offset="1" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <g transform="translate(0 -3)">
+    <g fill="#ffffff">
+      <path d="M58.0 46.0A26 26 0 0 0 53.55 31.46L43.61 38.17A14 14 0 0 1 46.0 46.0Z"/>
+      <path d="M52.76 30.35A26 26 0 0 0 40.89 21.57L36.79 32.84A14 14 0 0 1 43.18 37.57Z"/>
+      <path d="M23.11 21.57A26 26 0 0 0 11.24 30.35L20.82 37.57A14 14 0 0 1 27.21 32.84Z"/>
+      <path d="M10.45 31.46A26 26 0 0 0 6.0 46.0L18.0 46.0A14 14 0 0 1 20.39 38.17Z"/>
+      <rect x="4" y="49" width="56" height="4" rx="2" fill-opacity="0.6"/>
+    </g>
+    <path d="M23.48 17.24L40.52 17.24L35.69 33.54L28.31 33.54Z" fill="#fbbf24"/>
+    <path d="M27.6 24.4L30.9 27.6L36.4 21.4" fill="none" stroke="#312e81" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

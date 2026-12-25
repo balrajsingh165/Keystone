@@ -1,0 +1,209 @@
+site_name: Keystone
+site_description: AI Code Guardrails — one rulebook for every AI coding tool, every stack, every repository.
+site_url: https://docs-keystone.fortiqo.xyz/
+repo_url: https://github.com/balrajsingh165/Keystone
+repo_name: Keystone
+docs_dir: website
+edit_uri: ""
+copyright: Keystone · AI Code Guardrails
+
+theme:
+  name: material
+  language: en
+  logo: assets/logo.svg
+  favicon: assets/favicon.svg
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  icon:
+    repo: fontawesome/brands/github
+    admonition:
+      note: material/note-text-outline
+  features:
+    - navigation.instant
+    - navigation.instant.progress
+    - navigation.tracking
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+
+extra:
+  generator: false
+
+extra_css:
+  - assets/extra.css
+
+hooks:
+  - hooks/rules_pages.py
+
+watch:
+  - hooks
+  - rules
+  - skills
+  - examples
+  - docs
+  - gate/semgrep
+  - tools/keystone/catalogue.yaml
+  - CHANGELOG.md
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+exclude_docs: |
+  includes/
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.mark
+  - pymdownx.critic
+  - pymdownx.caret
+  - pymdownx.tilde
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+      auto_append:
+        - website/includes/abbreviations.md
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+plugins:
+  - search
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - getting-started/index.md
+      - Concepts: getting-started/concepts.md
+      - Installation: getting-started/installation.md
+      - Quickstart: getting-started/quickstart.md
+      - What gets generated: getting-started/generated-files.md
+      - "Tutorial: a Python service": getting-started/tutorial-python.md
+      - "Tutorial: a monorepo": getting-started/tutorial-monorepo.md
+  - Guides:
+      - guides/index.md
+      - Configure:
+          - keystone.yaml: guides/configuration.md
+          - Skip flags and gate modes: guides/skips-and-modes.md
+          - Monorepos and stack detection: guides/monorepos.md
+      - Code quality:
+          - Docstring index: guides/docstring-index.md
+          - Code audit: guides/code-audit.md
+          - Linters per stack: guides/linters.md
+      - Pipeline:
+          - Pipeline gate: guides/pipeline-gate.md
+          - CI cookbook: guides/ci-cookbook.md
+          - Gate scripts G8–G11: guides/gate-scripts.md
+      - Stacks:
+          - guides/stacks/index.md
+          - Java: guides/stacks/java.md
+          - React: guides/stacks/react.md
+          - Python: guides/stacks/python.md
+          - Go: guides/stacks/go.md
+          - Node.js: guides/stacks/node.md
+          - Rust: guides/stacks/rust.md
+          - Generic: guides/stacks/generic.md
+      - AI tools:
+          - guides/ai-tools/index.md
+          - Claude Code: guides/ai-tools/claude-code.md
+          - GitHub Copilot: guides/ai-tools/copilot.md
+          - Codex: guides/ai-tools/codex.md
+          - Cursor: guides/ai-tools/cursor.md
+      - Working day to day:
+          - Specs and PRs: guides/specs-and-prs.md
+          - Using skills: guides/skills.md
+          - Security model: guides/security-model.md
+      - Help:
+          - Troubleshooting: guides/troubleshooting.md
+          - FAQ: guides/faq.md
+  - Reference:
+      - reference/index.md
+      - CLI: reference/cli.md
+      - Cheat sheet: reference/cheat-sheet.md
+      - Rules catalogue:
+          - reference/rules/index.md
+          - Core: reference/rules/core.md
+          - Java: reference/rules/java.md
+          - React: reference/rules/react.md
+          - Python: reference/rules/python.md
+          - Go: reference/rules/go.md
+          - Node.js: reference/rules/node.md
+          - Rust: reference/rules/rust.md
+      - Skills: reference/skills.md
+      - Golden examples: reference/examples.md
+      - Schemas: reference/schemas.md
+      - Generated-file header: reference/header.md
+      - Central repository layout: reference/layout.md
+      - Glossary: reference/glossary.md
+  - Maintainers:
+      - maintainers/index.md
+      - Architecture: maintainers/architecture.md
+      - MASTER.md and regeneration: maintainers/master-md.md
+      - Adding or changing a rule: maintainers/rules.md
+      - Adding a stack pack: maintainers/stack-pack.md
+      - Testing: maintainers/testing.md
+      - Evaluation set: maintainers/evaluation.md
+      - Release and distribution: maintainers/release.md
+      - Deploying these docs: maintainers/docs-site.md
+      - Policies:
+          - Governance: maintainers/governance.md
+          - Security and compliance: maintainers/security.md
+          - Metrics: maintainers/metrics.md
+          - Rollout plan: maintainers/rollout-plan.md
+          - Risk register: maintainers/risks.md
+  - Rollout:
+      - rollout/index.md
+      - Adoption guide for teams: rollout/adoption.md
+      - Pilot announcement: rollout/pilot-announcement.md
+  - Changelog: changelog.md
