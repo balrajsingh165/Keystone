@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
-  "installCommand": "python3 -m venv .docs-venv && .docs-venv/bin/pip install -r requirements-docs.txt",
-  "buildCommand": ".docs-venv/bin/mkdocs build --strict",
+  "installCommand": "until [ -f mkdocs.yml ] || [ \"$PWD\" = / ]; do cd ..; done && uv venv .docs-venv && uv pip install --python .docs-venv -r requirements-docs.txt",
+  "buildCommand": "OUT=\"$PWD/site\"; until [ -f mkdocs.yml ] || [ \"$PWD\" = / ]; do cd ..; done && .docs-venv/bin/mkdocs build --strict --site-dir \"$OUT\"",
   "outputDirectory": "site"
 }
