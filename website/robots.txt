@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://keystone.fortiqo.xyz/sitemap.xml

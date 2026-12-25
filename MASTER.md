@@ -332,6 +332,7 @@ keystone/
 ├── vercel.json                    # documentation site build on Vercel
 ├── mkdocs.yml                     # documentation site settings
 ├── website/                       # documentation site pages (hand-maintained)
+├── overrides/                     # documentation theme override: the Fortiqo products bar
 ├── tools/
 │   └── keystone/                  # the CLI, its tests, and release.py
 ├── gate/

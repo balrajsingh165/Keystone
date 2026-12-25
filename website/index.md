@@ -10,7 +10,7 @@ hide:
 <div class="ks-hero__inner" markdown>
 <img class="ks-hero__logo" src="assets/logo.svg" alt="Keystone logo">
 <div class="ks-hero__text" markdown>
-<span class="ks-hero__eyebrow">AI Code Guardrails · v0.2.0</span>
+<span class="ks-hero__eyebrow">AI Code Guardrails · v0.3.0</span>
 
 # One rulebook for every AI coding tool
 
@@ -33,10 +33,23 @@ hide:
 
 ## Quick start
 
+=== "Windows (PowerShell)"
+
+    ```powershell
+    irm https://github.com/balrajsingh165/Keystone/releases/latest/download/install.ps1 | iex
+    ```
+
+=== "macOS and Linux"
+
+    ```bash
+    curl -fsSL https://github.com/balrajsingh165/Keystone/releases/latest/download/install.sh | sh
+    ```
+
+Then, in your repository:
+
 ```bash
-pip install keystone-guardrails==0.2.0   # see Install for where to get it
-keystone init                            # detects your stack, writes keystone.yaml
-keystone sync                            # writes AGENTS.md, tool files, skills, gate
+keystone init    # detects your stack, writes keystone.yaml
+keystone sync    # writes AGENTS.md, tool files, skills, gate
 ```
 
 Commit the result and add `keystone check` to CI. Details: [Install and quick start](install.md).

@@ -5,31 +5,21 @@ repo_url: https://github.com/balrajsingh165/Keystone
 repo_name: Keystone
 docs_dir: website
 edit_uri: ""
-copyright: Keystone · AI Code Guardrails
+copyright: Keystone is a <a href="https://fortiqo.xyz">Fortiqo</a> product · AI Code Guardrails
 
 theme:
   name: material
+  custom_dir: overrides
   language: en
   logo: assets/logo.svg
   favicon: assets/favicon.svg
   font:
-    text: Inter
+    text: Geist
     code: JetBrains Mono
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-night
-        name: Switch to dark mode
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
-      primary: custom
-      accent: custom
-      toggle:
-        icon: material/weather-sunny
-        name: Switch to light mode
+    scheme: default
+    primary: custom
+    accent: custom
   icon:
     repo: fontawesome/brands/github
     admonition:
@@ -57,6 +47,8 @@ extra:
   generator: false
 
 extra_css:
+  - assets/fortiqo-mkdocs.css
+  - assets/fortiqo-bar.css
   - assets/extra.css
 
 hooks:

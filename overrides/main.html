@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block extrahead %}
+  {% set title = config.site_name %}
+  {% if page and page.title and not page.is_homepage %}
+    {% set title = page.title ~ " · " ~ config.site_name %}
+  {% endif %}
+  {% set description = config.site_description %}
+  {% if page and page.meta and page.meta.description %}
+    {% set description = page.meta.description %}
+  {% endif %}
+  {% set image = config.site_url ~ "assets/social-card.png" %}
+  {% set canonical = page.canonical_url if page else config.site_url %}
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <meta name="keywords" content="Keystone, Fortiqo, AI code guardrails, AGENTS.md, CLAUDE.md, GitHub Copilot instructions, Cursor rules, Codex, Claude Code, AI coding standards, CI quality gate, Semgrep, docstring index">
+  <meta name="author" content="Fortiqo">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Keystone by Fortiqo">
+  <meta property="og:title" content="{{ title }}">
+  <meta property="og:description" content="{{ description | striptags | trim }}">
+  <meta property="og:url" content="{{ canonical }}">
+  <meta property="og:image" content="{{ image }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Keystone by Fortiqo: one rulebook for every AI coding tool">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ title }}">
+  <meta name="twitter:description" content="{{ description | striptags | trim }}">
+  <meta name="twitter:image" content="{{ image }}">
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://keystone.fortiqo.xyz/#software",
+          "name": "Keystone",
+          "alternateName": "Keystone by Fortiqo",
+          "description": "One set of rules for every AI coding tool, every stack and every repository, checked in CI.",
+          "applicationCategory": "DeveloperApplication",
+          "applicationSubCategory": "AI code guardrails",
+          "operatingSystem": "Linux, macOS, Windows",
+          "url": "https://keystone.fortiqo.xyz/",
+          "image": "https://keystone.fortiqo.xyz/assets/social-card.png",
+          "downloadUrl": "https://github.com/balrajsingh165/Keystone/releases/latest",
+          "codeRepository": "https://github.com/balrajsingh165/Keystone",
+          "sameAs": ["https://fortiqo.xyz/products/keystone", "https://github.com/balrajsingh165/Keystone"],
+          "publisher": {"@type": "Organization", "name": "Fortiqo", "url": "https://fortiqo.xyz"}
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://keystone.fortiqo.xyz/#website",
+          "name": "Keystone documentation",
+          "url": "https://keystone.fortiqo.xyz/",
+          "inLanguage": "en",
+          "publisher": {"@type": "Organization", "name": "Fortiqo", "url": "https://fortiqo.xyz"}
+        }
+      ]
+    }
+  </script>
+{% endblock %}
+
+{% block announce %}
+<nav class="fq-bar" aria-label="Fortiqo products"><div class="fq-bar__inner"><a class="fq-bar__home" href="https://fortiqo.xyz"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#15130f"/><path d="M9 7h3v2.4h2.4V7h3v2.4h2.4V7H23v6H14v2.6h6.5v4.2H14V25H9Z" fill="#ffffff"/><rect x="19.6" y="21.2" width="3.8" height="3.8" rx="0.5" fill="#f2600c"/></svg>Fortiqo</a><span class="fq-bar__sep"></span><a href="https://keystone.fortiqo.xyz" data-fq="keystone" aria-current="page"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#15130f"/><path d="M9.5 25v-8.5a6.5 6.5 0 0 1 13 0V25" fill="none" stroke="#ffffff" stroke-width="3.4"/><path d="M13 5.6h6l-1.3 6.6h-3.4Z" fill="#f2600c" stroke="#15130f" stroke-width="1.4" stroke-linejoin="round"/></svg>Keystone</a><a href="https://docs-fasterrag.fortiqo.xyz" data-fq="fasterrag"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#15130f"/><path d="M12.5 8H9v16h3.5M19.5 8H23v16h-3.5" fill="none" stroke="#ffffff" stroke-width="3.2"/><rect x="14.4" y="11" width="3.2" height="10" rx="0.6" fill="#f2600c"/></svg>FasterRag</a><a href="https://sentinel.fortiqo.xyz" data-fq="sentinel"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#15130f"/><path d="M16 6.5 24 9.6v6.1c0 4.9-3.3 8.3-8 10-4.7-1.7-8-5.1-8-10V9.6Z" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round"/><path d="m12.4 16 2.6 2.6 4.8-5.2" fill="none" stroke="#f2600c" stroke-width="2.8"/></svg>Sentinel</a><a href="https://docs-twinrun.fortiqo.xyz" data-fq="twinrun"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#15130f"/><rect x="8" y="10" width="16" height="4" rx="1" fill="#ffffff"/><rect x="8" y="18" width="16" height="4" rx="1" fill="#f2600c"/></svg>Twinrun</a><a href="https://github.com/balrajsingh165/Chesterton" data-fq="chesterton"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#15130f"/><rect x="7.5" y="16" width="17" height="2.4" fill="#ffffff"/><path d="M8.5 25V12l2-2.6 2 2.6v13Z" fill="#ffffff"/><path d="M14 25V12l2-2.6 2 2.6v13Z" fill="#f2600c"/><path d="M19.5 25V12l2-2.6 2 2.6v13Z" fill="#ffffff"/></svg>Chesterton</a></div></nav>
+{% endblock %}
