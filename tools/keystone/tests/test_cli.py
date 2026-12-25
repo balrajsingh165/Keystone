@@ -506,6 +506,18 @@ def test_index_skips_generated_and_minified_code(tmp_path: Path) -> None:
     assert source_files(repo) == ["api/real.go"]
 
 
+def test_index_skips_virtual_environments_of_any_name(tmp_path: Path) -> None:
+    from keystone.index import source_files
+
+    repo = tmp_path / "venvs"
+    site = repo / ".docs-venv" / "Lib" / "site-packages"
+    site.mkdir(parents=True)
+    (repo / ".docs-venv" / "pyvenv.cfg").write_text("home = /usr/bin\n", encoding="utf-8")
+    (site / "dep.py").write_text('"""Third-party code."""\n', encoding="utf-8")
+    (repo / "app.py").write_text('"""The application."""\n', encoding="utf-8")
+    assert source_files(repo) == ["app.py"]
+
+
 def test_audit_exempts_marked_comment_blocks(tmp_path: Path) -> None:
     repo = tmp_path / "marked"
     (repo / "app").mkdir(parents=True)

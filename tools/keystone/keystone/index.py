@@ -88,6 +88,13 @@ def _matches(path: str, patterns: list[str]) -> bool:
     return any(fnmatch.fnmatchcase(path, pattern) for pattern in patterns)
 
 
+def walkable(parent: str, names: list[str], skip: frozenset[str] | set[str]) -> list[str]:
+    """Return the child folders to walk: not named in skip and not a Python virtual environment."""
+    return sorted(
+        n for n in names if n not in skip and not (Path(parent) / n / "pyvenv.cfg").is_file()
+    )
+
+
 def source_files(repo: Path, settings: dict[str, Any] | None = None) -> list[str]:
     """Return every source file to index or audit, as sorted posix paths."""
     settings = settings or {}
@@ -95,7 +102,7 @@ def source_files(repo: Path, settings: dict[str, Any] | None = None) -> list[str
     exclude = settings.get("exclude") or []
     found: list[str] = []
     for current, dirs, files in os.walk(repo):
-        dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+        dirs[:] = walkable(current, dirs, SKIP_DIRS)
         for name in files:
             path = Path(current) / name
             rel = path.relative_to(repo).as_posix()

@@ -16,6 +16,7 @@ from jsonschema import Draft202012Validator
 from keystone import header as H
 from keystone.build import render_samples
 from keystone.errors import KeystoneError
+from keystone.index import walkable
 from keystone.render import rule_text
 from keystone.source import Source, parse_frontmatter, read_text
 
@@ -256,7 +257,7 @@ def scan_sensitive(root: Path) -> list[tuple[str, int, str]]:
     """Find lines that look like real identifiers or secrets. Generated header lines are skipped."""
     found: list[tuple[str, int, str]] = []
     for current, dirs, files in os.walk(root):
-        dirs[:] = sorted(d for d in dirs if d not in _SKIP_DIRS)
+        dirs[:] = walkable(current, dirs, _SKIP_DIRS)
         paths = [Path(current) / name for name in sorted(files)]
         found += [
             hit
