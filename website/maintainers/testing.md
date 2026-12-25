@@ -34,7 +34,7 @@ The tests MASTER.md section 10.11 requires:
 8. A file without the generated header is never overwritten or deleted.
 9. A monorepo config produces a root file with core rules only and one nested file per path.
 10. `lint` fails on a Must rule with no enforcement, on a duplicate ID, and on a layer over its cap.
-11. `skip.rule_groups: [nasa]` removes the NASA rules from `AGENTS.md`; a skip without a reason exits 2.
+11. `skip.rule_groups: [standard]` removes the standard rules from `AGENTS.md`; a skip without a reason exits 2.
 12. No skip flag removes a rule with `overridable: false`, or gate stage G1, G2 or G12.
 13. `keystone index` twice in a row produces byte-identical output, and `check` reports a stale index after a docstring changes.
 14. `keystone init` detects Java, React, Python, Go, Node.js and Rust from their build files, and falls back to `generic`.

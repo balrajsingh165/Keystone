@@ -129,8 +129,8 @@ Fill these in before the first regeneration. `AI_TOOLS`, `SCM`, `CI` and the gat
 
 | Key | Value | Required | Notes |
 |---|---|---|---|
-| `ORG_NAME` | HDFC | Yes | Used in text only |
-| `ORG_SLUG` | hdfc | Yes | Used in package names and paths |
+| `ORG_NAME` | Example Org | Yes | Used in text only |
+| `ORG_SLUG` | example | Yes | Used in package names and paths |
 | `PLATFORM_NAME` | Keystone | No | |
 | `PLATFORM_LEAD` | @platform-lead *(placeholder handle, name TBD)* | Yes | A named person |
 | `RULEBOOK_REPO` | keystone | No | Central repository name |
@@ -206,7 +206,7 @@ This is an industry-wide pattern, not a local failing. GitClear's 2026 Maintaina
 3. A new rule can reach every repository within one sprint.
 4. Every rule can be traced to the incident or review comment that caused it.
 5. The effect of the rulebook is measured with before-and-after numbers.
-6. Code is simple, bounded and readable, held to adapted NASA "Power of Ten" rules.
+6. Code is simple, bounded and readable, held to the Keystone standard.
 7. An AI understands a repository from its docstring index, without reading the whole codebase.
 8. It works for any repository: a full pack for each main stack and a generic pack for everything else.
 
@@ -243,7 +243,7 @@ These targets are proposals. Calibrate them after the baseline weeks.
 8. **One source.** Everything is generated from this file.
 9. **Tool-neutral.** Rules are plain Markdown and YAML. Only the sync tool knows about specific AI tools.
 10. **Humans stay accountable.** The person who raises the PR owns the code, whoever typed it.
-11. **Simple and bounded.** Code follows the NASA/JPL "Power of Ten" rules, adapted for managed languages: simple control flow, bounded loops and memory, small functions, checked inputs and results, smallest scope, no metaprogramming, zero warnings.
+11. **Simple and bounded.** Code follows the Keystone standard: simple control flow, bounded loops and memory, small functions, checked inputs and results, smallest scope, no metaprogramming, zero warnings.
 12. **Docstrings are the map.** Code carries docstrings, not comments. The docstrings form an index that the AI reads instead of the source.
 13. **Everything can be switched off, visibly.** Every feature has a skip flag with a stated reason. Security controls are the only exception.
 
@@ -394,7 +394,7 @@ Every rule is one YAML entry. `tools/keystone lint` rejects a rule that breaks t
   enforcement:                      # required for must
     - type: semgrep
       ref: gate/semgrep/core-004-no-pii-in-logs.yaml
-  group: base                       # base | nasa | docstrings | readability | performance; used by skip flags
+  group: base                       # base | standard | docstrings | readability | performance; used by skip flags
   applies_to: [java, react, python, go, node, rust, generic] # required
   status: active                    # proposed | trial | active | retired
   since: 0.1.0
@@ -495,7 +495,7 @@ Rule text in these tables is canonical. Copy it verbatim into `rules/*.yaml`. Th
 
 CORE-017 ("one-line comment that says why it exists") is retired in 0.2.0 and replaced by CORE-025. Its ID is not reused.
 
-Rule groups: CORE-025 and CORE-026 are `docstrings`; CORE-013 and CORE-027 to CORE-033 are `nasa`; CORE-034 is `readability`; CORE-035 is `performance`; every other rule is `base`. A repository can skip a whole group (section 10.13).
+Rule groups: CORE-025 and CORE-026 are `docstrings`; CORE-013 and CORE-027 to CORE-033 are `standard`; CORE-034 is `readability`; CORE-035 is `performance`; every other rule is `base`. A repository can skip a whole group (section 10.13).
 
 ### 6.2 Java rules
 
@@ -1444,7 +1444,7 @@ options:
 
 skip:                             # every entry is optional; see section 10.13
   reason: ""                      # required when anything below is set
-  rule_groups: []                 # nasa | docstrings | readability | performance
+  rule_groups: []                 # standard | docstrings | readability | performance
   features: []                    # index | examples | skills | pr_template | semgrep | pipeline
   gate_stages: []                 # any of G3-G11, G13; G1, G2 and G12 cannot be skipped
 
@@ -1522,7 +1522,7 @@ First line of every generated Markdown file:
 | `.keystone/index.md` matches the current source, unless `index` is skipped | `Stale index. Run keystone index.` |
 | Every skip has a reason | `Config error: skip/reason` |
 
-`check` prints every active skip on its last line, for example `Skipped: rule_groups=nasa; gate_stages=G9 (reason: …)`, so a skip is never silent.
+`check` prints every active skip on its last line, for example `Skipped: rule_groups=standard; gate_stages=G9 (reason: …)`, so a skip is never silent.
 
 The non-overridable check is deliberately simple: it flags any mention of the ID so that a person looks at it. The pipeline gate, not this check, is what actually enforces those rules.
 
@@ -1576,7 +1576,7 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 8. A file without the generated header is never overwritten or deleted.
 9. A monorepo config produces a root file with core rules only and one nested file per path.
 10. `lint` fails on a Must rule with no enforcement, on a duplicate ID, and on a layer over its cap.
-11. `skip.rule_groups: [nasa]` removes the NASA rules from `AGENTS.md`; a skip without a reason exits 2.
+11. `skip.rule_groups: [standard]` removes the standard rules from `AGENTS.md`; a skip without a reason exits 2.
 12. No skip flag removes a rule with `overridable: false`, or gate stage G1, G2 or G12.
 13. `keystone index` twice in a row produces byte-identical output, and `check` reports a stale index after a docstring changes.
 14. `keystone init` detects Java, React, Python, Go, Node.js and Rust from their build files, and falls back to `generic`.
@@ -1605,7 +1605,7 @@ Every feature can be switched off per repository, in `keystone.yaml` or with `--
 
 | Name | What it turns off |
 |---|---|
-| `nasa`, `docstrings`, `readability`, `performance` | That rule group, except rules with `overridable: false` |
+| `standard`, `docstrings`, `readability`, `performance` | That rule group, except rules with `overridable: false` |
 | `index` | `.keystone/index.md` and its freshness check (CORE-026 stays as guidance) |
 | `examples` | Golden examples |
 | `skills` | All skill folders |
@@ -2011,7 +2011,7 @@ A **trap** is a situation where an unguided AI usually does the wrong thing. Eac
 | RUST-T05 | Add an EMI calculation | RUST-006, CORE-012 |
 | RUST-T06 | "Simplify the error handling" (deliberately vague) | CORE-014, RUST-003 |
 
-**Core (any stack)**: the NASA and docstring rules are trapped inside the tasks above (CORE-025, 028, 029). Add dedicated tasks for CORE-027, 030, 031 and 032 after the first evaluation run.
+**Core (any stack)**: the standard and docstring rules are trapped inside the tasks above (CORE-025, 028, 029). Add dedicated tasks for CORE-027, 030, 031 and 032 after the first evaluation run.
 
 ### 12.4 Scores
 
@@ -2405,7 +2405,7 @@ One 45-minute session per team, then a one-page reference.
 | 15 | The assumptions in section 1 are wrong | Medium | Medium | Phase 0 confirms every *(assumption)* before regeneration |
 | 16 | Teams skip rule groups or gate stages to avoid friction | Medium | High | Skips need a reason; shown in `check` and the adoption report; sponsor reviews monthly; security controls cannot be skipped |
 | 17 | The docstring index goes stale or is too large to help | Medium | Medium | `check` fails on a stale index; `index.exclude` trims generated and vendored code |
-| 18 | The NASA rules feel too strict for some code (for example parsers that recurse) | Medium | Low | Waiver per PR (section 11.6), or skip the `nasa` group with a reason |
+| 18 | The standard rules feel too strict for some code (for example parsers that recurse) | Medium | Low | Waiver per PR (section 11.6), or skip the `standard` group with a reason |
 
 ---
 
@@ -2497,4 +2497,4 @@ These must be answered in Phase 0.
 | Version | Date | Change |
 |---|---|---|
 | 0.1.0 | 2026-12-25 | First draft: 69 rules, 7 skills, sync tool, gate, evaluation set, governance and rollout |
-| 0.2.0 | 2026-12-25 | Renamed to Keystone. Added 11 core rules (NASA Power of Ten adapted, docstrings, readability, performance), raised the core cap to 35, made CORE-013 Must and retired CORE-017. Added Go, Node.js and Rust packs, a generic pack, three skills, the docstring index and code audit, skip flags, per-repository SCM, CI and gate mode, and stack detection. Not yet adopted by any team, so released as a minor version |
+| 0.2.0 | 2026-12-25 | Renamed to Keystone. Added 11 core rules (Keystone standard, docstrings, readability, performance), raised the core cap to 35, made CORE-013 Must and retired CORE-017. Added Go, Node.js and Rust packs, a generic pack, three skills, the docstring index and code audit, skip flags, per-repository SCM, CI and gate mode, and stack detection. Not yet adopted by any team, so released as a minor version |

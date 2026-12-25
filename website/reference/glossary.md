@@ -6,7 +6,7 @@
 | Rule | One checkable instruction with an ID, severity, owner and origin |
 | Severity | Must (blocks the merge), Should (deviation needs a reason), Guide (examples only) |
 | Locked rule | A rule with `overridable: false`: no override, skip or local file can weaken it |
-| Rule group | `base`, `nasa`, `docstrings`, `readability` or `performance`; the unit of `skip.rule_groups` |
+| Rule group | `base`, `standard`, `docstrings`, `readability` or `performance`; the unit of `skip.rule_groups` |
 | Pack | One rules file: `core` or a stack (`java`, `react`, `python`, `go`, `node`, `rust`) |
 | Generic | The stack for any other language: core rules only |
 | Skill | A folder with a `SKILL.md` that an AI tool loads on demand to do one kind of task |

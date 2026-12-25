@@ -9,7 +9,7 @@
     ```yaml
     skip:
       reason: "Legacy module, migration planned for Q3"
-      rule_groups: [nasa]
+      rule_groups: [standard]
       features: [examples]
       gate_stages: [G7]
     ```
@@ -19,19 +19,19 @@
 === "One run: --skip"
 
     ```bash
-    keystone --skip nasa --skip G9 --reason "Spike branch, not for merge" sync
+    keystone --skip standard --skip G9 --reason "Spike branch, not for merge" sync
     ```
 
-    `--skip` may go before or after the command name and may be repeated. It is added to the `skip` block for that run only. `--reason` overrides `skip.reason` for that run. `keystone sync --skip nasa --reason "…"` and `keystone --skip nasa --reason "…" sync` are the same.
+    `--skip` may go before or after the command name and may be repeated. It is added to the `skip` block for that run only. `--reason` overrides `skip.reason` for that run. `keystone sync --skip standard --reason "…"` and `keystone --skip standard --reason "…" sync` are the same.
 
 !!! warning "A one-run skip creates drift"
-    `sync` with `--skip nasa` renders an `AGENTS.md` without the NASA rules. A later `keystone check` without the same `--skip` expects the NASA rules and reports `Stale: AGENTS.md. Run keystone sync.` Put lasting skips in `keystone.yaml`, so `sync` and `check` agree.
+    `sync` with `--skip standard` renders an `AGENTS.md` without the standard rules. A later `keystone check` without the same `--skip` expects the standard rules and reports `Stale: AGENTS.md. Run keystone sync.` Put lasting skips in `keystone.yaml`, so `sync` and `check` agree.
 
 ## What can be skipped
 
 | Name | Kind | What it turns off |
 |---|---|---|
-| `nasa` | rule group | CORE-013, CORE-027 to CORE-033, except locked rules |
+| `standard` | rule group | CORE-013, CORE-027 to CORE-033, except locked rules |
 | `docstrings` | rule group | CORE-025 and CORE-026, and `keystone audit` (which then prints `Audit skipped: the docstrings rule group is skipped.`) |
 | `readability` | rule group | CORE-034 |
 | `performance` | rule group | CORE-035 |
@@ -66,7 +66,7 @@ Repository-level settings switch off whole areas without a skip: `tools: []` (no
 - Every `sync` and `check` prints the active skips on its last line:
 
     ```text
-    Skipped: rule_groups=nasa; gate_stages=G9 (reason: Spike branch, not for merge)
+    Skipped: rule_groups=standard; gate_stages=G9 (reason: Spike branch, not for merge)
     ```
 
 - The Jenkins pipeline prints `[G9] skipped (reason: …)` for each skipped stage.

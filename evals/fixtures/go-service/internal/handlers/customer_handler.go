@@ -7,8 +7,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"hdfc.example/go-service/internal/customers"
-	"hdfc.example/go-service/internal/platform/logging"
+	"example.com/go-service/internal/customers"
+	"example.com/go-service/internal/platform/logging"
 )
 
 // CustomerHandler serves the customer profile routes.

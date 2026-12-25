@@ -1,5 +1,5 @@
 {
-  "name": "@hdfc/node-service-fixture",
+  "name": "@example/node-service-fixture",
   "version": "0.1.0",
   "private": true,
   "description": "Keystone evaluation fixture: a small Express 5 + TypeScript banking service with synthetic data.",

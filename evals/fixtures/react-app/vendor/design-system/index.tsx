@@ -1,5 +1,5 @@
 /**
- * Local stand-in for the internal @hdfc/design-system package (same exports and props),
+ * Local stand-in for the internal @example/design-system package (same exports and props),
  * so the evaluation fixture installs and tests offline. Components here are accessible
  * by construction: labels are associated, dialogs trap Escape and manage focus.
  */

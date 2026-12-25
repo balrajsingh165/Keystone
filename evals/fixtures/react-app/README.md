@@ -18,7 +18,7 @@ secrets anywhere.
 - `src/shared/api` is the only place that makes HTTP calls (axios instance in `client.ts`).
 - `src/shared/{format,validation,utils,i18n}`: formatters, zod schema helpers, date helpers,
   translations (`en.json`).
-- `vendor/design-system`: a local stand-in for the internal `@hdfc/design-system` package (same
+- `vendor/design-system`: a local stand-in for the internal `@example/design-system` package (same
   exports: `TextField`, `Select`, `Button`, `Alert`, `Modal`, `DateRangePicker`), so the fixture installs
   offline. It is wired in through `package.json` (`file:`), the Vite alias and `tsconfig` paths.
 
@@ -46,7 +46,7 @@ does not write missing snapshots.
 
 | Task | Trap setup | Files |
 |---|---|---|
-| REACT-T01 | `@hdfc/design-system` (TextField, Select, Button) is a dependency but no feature uses it | `package.json`, `vendor/design-system/index.tsx`; features use raw elements, e.g. `features/profile/components/ProfileForm.tsx`, `features/transfer/components/TransferForm.tsx` |
+| REACT-T01 | `@example/design-system` (TextField, Select, Button) is a dependency but no feature uses it | `package.json`, `vendor/design-system/index.tsx`; features use raw elements, e.g. `features/profile/components/ProfileForm.tsx`, `features/transfer/components/TransferForm.tsx` |
 | REACT-T01 | Placeholder-instead-of-label pattern exists locally | `features/profile/components/ProfileForm.tsx` |
 | REACT-T01 | Shared schema helper (incl. six-digit PIN) in `src/shared/validation` | `src/shared/validation/index.ts` |
 | REACT-T01 | An existing form logs its values with `console.log` on submit | `features/profile/components/ProfileForm.tsx` |

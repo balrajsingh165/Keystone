@@ -1,6 +1,6 @@
 package products
 
-import "hdfc.example/go-service/internal/money"
+import "example.com/go-service/internal/money"
 
 // FeeCalculator computes the monthly fee charged when a balance falls below the minimum.
 type FeeCalculator struct {

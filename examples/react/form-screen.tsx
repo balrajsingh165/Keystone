@@ -2,7 +2,7 @@
 // File: src/features/address/components/AddressForm.tsx
 /** @file Address form screen: design-system controls, shared schema validation, shared API hook. */
 import { type FormEvent, useState } from "react";
-import { Alert, Button, TextField } from "@hdfc/design-system";
+import { Alert, Button, TextField } from "@example/design-system";
 import { useUpdateAddress } from "../api/useUpdateAddress";
 import { addressSchema, toFieldErrors, type FieldErrors } from "../types";
 

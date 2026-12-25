@@ -10,7 +10,7 @@ usage: keystone [-h] [--source SOURCE] [--repo REPO] [--skip SKIP]
 
 ## Global options
 
-`--source` and `--repo` go **before** the command. `--skip` and `--reason` may go before or after it: `keystone check --skip nasa --reason "…"`.
+`--source` and `--repo` go **before** the command. `--skip` and `--reason` may go before or after it: `keystone check --skip standard --reason "…"`.
 
 | Option | Default | Meaning |
 |---|---|---|

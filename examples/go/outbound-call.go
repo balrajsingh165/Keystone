@@ -12,8 +12,8 @@ import (
 	"net/url"
 	"time"
 
-	"hdfc.local/customer-service/internal/platform/fault"
-	"hdfc.local/customer-service/internal/platform/httpclient"
+	"example.com/customer-service/internal/platform/fault"
+	"example.com/customer-service/internal/platform/httpclient"
 )
 
 // ErrInvalidCustomerRef and ErrUnavailable are constants, so no code can reassign them; the rest bound each check.

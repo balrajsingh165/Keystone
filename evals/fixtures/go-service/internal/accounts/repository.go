@@ -8,7 +8,7 @@ import (
 	"fmt"
 	"time"
 
-	"hdfc.example/go-service/internal/money"
+	"example.com/go-service/internal/money"
 )
 
 // ErrNotFound reports that no account matches the given ID.

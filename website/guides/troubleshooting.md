@@ -57,9 +57,9 @@ Messages starting `Config error:` and the `Not overwritten` notice go to **stder
     G1, G2 and G12 can never be skipped. Remove the skip.
 
 ??? failure "`Config error: skip: unknown name <name>`"
-    A `--skip` value that is not a rule group, feature or gate stage. Valid names: `nasa`, `docstrings`, `readability`, `performance`, `index`, `examples`, `skills`, `pr_template`, `semgrep`, `pipeline`, `G3`–`G11`, `G13`.
+    A `--skip` value that is not a rule group, feature or gate stage. Valid names: `standard`, `docstrings`, `readability`, `performance`, `index`, `examples`, `skills`, `pr_template`, `semgrep`, `pipeline`, `G3`–`G11`, `G13`.
 
-??? failure "`Config error: skip/features/0: 'nasa' is not one of [...]`, or `skip/<kind>: <name> does not belong here`"
+??? failure "`Config error: skip/features/0: 'standard' is not one of [...]`, or `skip/<kind>: <name> does not belong here`"
     A name in the wrong list: rule groups go in `skip.rule_groups`, features in `skip.features`, stages in `skip.gate_stages`.
 
 ??? failure "`Config error: overrides/disabled_rules: <ID> is a Must or non-overridable rule and cannot be disabled`"
@@ -99,7 +99,7 @@ Messages starting `Config error:` and the `Not overwritten` notice go to **stder
 ??? warning "`Not overwritten (no generated header): <path>. Move it aside and run sync again.`"
     A file you wrote by hand sits where sync wants to write, for example your own `AGENTS.md` or `CLAUDE.md`. Sync never overwrites a file without a header. Move its useful content into `.keystone/repo.md`, delete or rename it, and run `sync` again. Exit 1.
 
-??? info "`Skipped: rule_groups=nasa (reason: …)`"
+??? info "`Skipped: rule_groups=standard (reason: …)`"
     Not an error: the active skips, printed on every `sync` and `check`.
 
 ## `check`

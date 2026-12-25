@@ -11,7 +11,7 @@ import (
 	"log/slog"
 	"testing"
 
-	"hdfc.local/customer-service/internal/platform/httpclient"
+	"example.com/customer-service/internal/platform/httpclient"
 )
 
 const testCustomerRef = "CUST-TEST-0001"

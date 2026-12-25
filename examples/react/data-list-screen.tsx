@@ -1,7 +1,7 @@
 // Demonstrates: REACT-004, REACT-009
 // File: src/features/payments/components/RecentPayments.tsx
 /** @file Recent payments screen: one bounded page from the shared query layer, four render states. */
-import { Alert, Button, EmptyState, Spinner, Table } from "@hdfc/design-system";
+import { Alert, Button, EmptyState, Spinner, Table } from "@example/design-system";
 import { formatAmount, formatDate } from "@/shared/format";
 import { useRecentPayments } from "../api/useRecentPayments";
 

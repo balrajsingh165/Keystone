@@ -170,12 +170,12 @@ The count of disabled rules appears in the adoption report.
 ```yaml
 skip:
   reason: "Legacy module, migration planned for Q3"   # required when anything is skipped
-  rule_groups: [nasa]          # nasa | docstrings | readability | performance
+  rule_groups: [standard]          # standard | docstrings | readability | performance
   features: [examples]         # index | examples | skills | pr_template | semgrep | pipeline
   gate_stages: [G7]            # G3–G11, G13
 ```
 
-Every list is optional and unique. A name in the wrong list fails (`Config error: skip/features/0: 'nasa' is not one of [...]`), and anything skipped without a reason fails with `Config error: skip/reason: every skip needs a reason`. The full rules: [Skip flags and gate modes](skips-and-modes.md).
+Every list is optional and unique. A name in the wrong list fails (`Config error: skip/features/0: 'standard' is not one of [...]`), and anything skipped without a reason fails with `Config error: skip/reason: every skip needs a reason`. The full rules: [Skip flags and gate modes](skips-and-modes.md).
 
 ## `gate_mode` and `gate_modes`
 

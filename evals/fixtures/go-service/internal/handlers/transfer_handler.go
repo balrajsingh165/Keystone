@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"strings"
 
-	"hdfc.example/go-service/internal/money"
-	"hdfc.example/go-service/internal/payments"
-	"hdfc.example/go-service/internal/platform/logging"
+	"example.com/go-service/internal/money"
+	"example.com/go-service/internal/payments"
+	"example.com/go-service/internal/platform/logging"
 )
 
 // TransferHandler accepts transfer requests from the mobile app.

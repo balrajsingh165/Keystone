@@ -76,7 +76,7 @@ When a layer is at its cap, a new rule must replace an existing one, and the pro
     - type: semgrep
       ref: gate/semgrep/core-036-….yaml
   enforced_by: Semgrep
-  group: base                       # base | nasa | docstrings | readability | performance
+  group: base                       # base | standard | docstrings | readability | performance
   applies_to: [java, react, python, go, node, rust, generic]
   status: trial
   since: 0.3.0

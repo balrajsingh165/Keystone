@@ -21,7 +21,7 @@
     Up to ten short, checkable local rules in `.keystone/repo.md` (60 lines in total). For a rule that should apply to everyone, raise a proposal against MASTER.md: see [Adding or changing a rule](../maintainers/rules.md).
 
 ??? question "Can we turn a rule off?"
-    A Should rule: yes, in `overrides.disabled_rules` with a reason. A whole group (`nasa`, `docstrings`, `readability`, `performance`): yes, in `skip.rule_groups` with a reason. A Must rule: no; ask for a waiver for one PR. A locked (`overridable: false`) rule: never.
+    A Should rule: yes, in `overrides.disabled_rules` with a reason. A whole group (`standard`, `docstrings`, `readability`, `performance`): yes, in `skip.rule_groups` with a reason. A Must rule: no; ask for a waiver for one PR. A locked (`overridable: false`) rule: never.
 
 ??? question "We use GitLab CI or Azure DevOps."
     `scm` supports `gitlab` and `azure-repos`, so the PR template lands in the right place. There is no generated pipeline for those CI systems yet: set `ci: none` and translate `gate/pipeline/outline.yaml`.

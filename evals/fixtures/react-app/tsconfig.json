@@ -15,7 +15,7 @@
     "types": ["vite/client", "vitest/globals", "@testing-library/jest-dom"],
     "baseUrl": ".",
     "paths": {
-      "@hdfc/design-system": ["vendor/design-system/index.tsx"]
+      "@example/design-system": ["vendor/design-system/index.tsx"]
     }
   },
   "include": ["src", "vendor/design-system", "vite.config.ts"]

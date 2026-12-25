@@ -45,7 +45,7 @@ Every team uses AI to write code, and no team controls what the AI writes. Outpu
 
     [:octicons-arrow-right-24: AI tools](guides/ai-tools/index.md)
 
--   :material-rocket-launch-outline:{ .lg .middle } __NASA Power-of-Ten rules__
+-   :material-rocket-launch-outline:{ .lg .middle } __Keystone standard rules__
 
     ---
 

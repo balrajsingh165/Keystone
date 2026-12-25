@@ -11,8 +11,8 @@ import (
 	"fmt"
 	"time"
 
-	"hdfc.local/customer-service/internal/platform/fault"
-	"hdfc.local/customer-service/internal/platform/money"
+	"example.com/customer-service/internal/platform/fault"
+	"example.com/customer-service/internal/platform/money"
 )
 
 // MaxPageSize caps one page so no read loads an unbounded result; ErrInvalidPage rejects bad requests.

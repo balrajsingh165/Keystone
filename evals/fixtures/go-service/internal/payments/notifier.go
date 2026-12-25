@@ -4,7 +4,7 @@ import (
 	"context"
 	"log/slog"
 
-	"hdfc.example/go-service/internal/platform/logging"
+	"example.com/go-service/internal/platform/logging"
 )
 
 // SendFunc delivers a message to the customer's registered channel.

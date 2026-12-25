@@ -11,7 +11,7 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.hdfc</groupId>
+    <groupId>com.example</groupId>
     <artifactId>java-service-fixture</artifactId>
     <version>0.1.0</version>
     <name>java-service-fixture</name>

@@ -1,5 +1,5 @@
 [project]
-name = "hdfc-python-service-fixture"
+name = "example-python-service-fixture"
 version = "0.1.0"
 description = "Keystone evaluation fixture: a small FastAPI service with synthetic data."
 requires-python = ">=3.11"

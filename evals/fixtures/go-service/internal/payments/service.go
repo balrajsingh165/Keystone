@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"log/slog"
 
-	"hdfc.example/go-service/internal/money"
-	"hdfc.example/go-service/internal/platform/logging"
+	"example.com/go-service/internal/money"
+	"example.com/go-service/internal/platform/logging"
 )
 
 // ErrInvalidPayment reports a payment with a missing ID or a non-positive amount.

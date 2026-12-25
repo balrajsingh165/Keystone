@@ -3,8 +3,8 @@ info:
   title: Accounts API
   version: 1.4.0
   description: >
-    Published contract for account details. Consumers: mobile app (hdfc-mobile)
-    and web app (hdfc-web). Changes must be additive.
+    Published contract for account details. Consumers: mobile app (example-mobile)
+    and web app (example-web). Changes must be additive.
 paths:
   /accounts/{accountId}:
     get:

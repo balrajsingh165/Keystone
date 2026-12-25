@@ -201,20 +201,20 @@ The sync wrote `.github/workflows/keystone-gate.yml` and deleted `Jenkinsfile.ke
 
 ## Step 7: record a skip, with a reason
 
-Suppose a legacy pricing parser recurses by design and you need time to rewrite it. Skip the `nasa` rule group, visibly:
+Suppose a legacy pricing parser recurses by design and you need time to rewrite it. Skip the `standard` rule group, visibly:
 
 ```yaml title="keystone.yaml (added)"
 skip:
   reason: "Pricing parser recurses by design; rewrite planned"
-  rule_groups: [nasa]
+  rule_groups: [standard]
 ```
 
 ```console
 $ keystone sync
 1 written, 57 unchanged, 0 deleted.
-Skipped: rule_groups=nasa (reason: Pricing parser recurses by design; rewrite planned)
+Skipped: rule_groups=standard (reason: Pricing parser recurses by design; rewrite planned)
 $ keystone check
-Skipped: rule_groups=nasa (reason: Pricing parser recurses by design; rewrite planned)
+Skipped: rule_groups=standard (reason: Pricing parser recurses by design; rewrite planned)
 ```
 
 `AGENTS.md` no longer lists CORE-013 or CORE-027 to CORE-033, and every `check` prints the skip on its last line. Read [Skip flags and gate modes](../guides/skips-and-modes.md) before you skip anything.

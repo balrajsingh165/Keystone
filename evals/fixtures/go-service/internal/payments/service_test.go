@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"testing"
 
-	"hdfc.example/go-service/internal/money"
+	"example.com/go-service/internal/money"
 )
 
 type fakeGateway struct {

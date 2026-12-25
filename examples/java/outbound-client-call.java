@@ -2,7 +2,7 @@
 // File: kyc/config/KycClientProperties.java
 /** Endpoint and limits for the KYC system, read from configuration so no URL or timeout is hard-coded. */
 @Validated
-@ConfigurationProperties(prefix = "hdfc.clients.kyc")
+@ConfigurationProperties(prefix = "example.clients.kyc")
 public record KycClientProperties(
         @NotBlank String baseUrl,
         @NotNull Duration timeout,

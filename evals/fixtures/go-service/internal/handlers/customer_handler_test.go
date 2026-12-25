@@ -10,8 +10,8 @@ import (
 	"strings"
 	"testing"
 
-	"hdfc.example/go-service/internal/customers"
-	"hdfc.example/go-service/internal/payments"
+	"example.com/go-service/internal/customers"
+	"example.com/go-service/internal/payments"
 )
 
 type fakeCustomers struct {

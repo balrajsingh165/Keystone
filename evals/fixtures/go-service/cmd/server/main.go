@@ -14,11 +14,11 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
-	"hdfc.example/go-service/internal/customers"
-	"hdfc.example/go-service/internal/handlers"
-	"hdfc.example/go-service/internal/payments"
-	"hdfc.example/go-service/internal/platform/httpclient"
-	"hdfc.example/go-service/internal/platform/logging"
+	"example.com/go-service/internal/customers"
+	"example.com/go-service/internal/handlers"
+	"example.com/go-service/internal/payments"
+	"example.com/go-service/internal/platform/httpclient"
+	"example.com/go-service/internal/platform/logging"
 )
 
 func main() {

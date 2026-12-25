@@ -34,7 +34,7 @@ Validates `rules/*.yaml`. Each rule:
 | `overridable` | yes | `false` for every security rule |
 | `enforcement` | yes for `must` (at least one) | list of `{type, ref?, owner?}`; `type` is `semgrep`, `clippy`, `golangci`, `archunit`, `eslint`, `ruff`, `import-linter`, `static-analysis`, `gate`, `reviewer` or `control`; `control` requires `owner` |
 | `enforced_by` | no | human-readable summary |
-| `group` | yes | `base`, `nasa`, `docstrings`, `readability`, `performance` |
+| `group` | yes | `base`, `standard`, `docstrings`, `readability`, `performance` |
 | `applies_to` | yes | at least one of `java`, `react`, `python`, `go`, `node`, `rust`, `generic` |
 | `status` | yes | `proposed`, `trial`, `active`, `retired` |
 | `since` | yes | `X.Y.Z` |

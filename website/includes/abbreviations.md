@@ -3,7 +3,6 @@
 *[SCM]: Source control management: GitHub, GitLab, Bitbucket or Azure Repos
 *[PR]: Pull request
 *[PRs]: Pull requests
-*[NASA]: The NASA/JPL "Power of Ten" rules for safety-critical code, adapted for managed languages
 *[SAST]: Static application security testing
 *[DTO]: Data transfer object
 *[DTOs]: Data transfer objects

@@ -1,4 +1,4 @@
-module hdfc.example/go-service
+module example.com/go-service
 
 go 1.24
 

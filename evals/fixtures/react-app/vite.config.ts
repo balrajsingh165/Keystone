@@ -8,7 +8,7 @@ const designSystem = fileURLToPath(new URL("./vendor/design-system/index.tsx", i
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: { "@hdfc/design-system": designSystem },
+    alias: { "@example/design-system": designSystem },
   },
   server: { port: 5173 },
   test: {
