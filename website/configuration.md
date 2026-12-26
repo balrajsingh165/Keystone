@@ -5,7 +5,7 @@ Each repository has one `keystone.yaml`. `keystone init` writes it; you fill in 
 ## Example
 
 ```yaml title="keystone.yaml"
-keystone_version: "0.2"          # quoted: an unquoted 0.2 is a number and fails
+keystone_version: "0.4"          # quoted: an unquoted 0.2 is a number and fails
 stacks: [python]                 # or stacks_by_path for a monorepo
 tools: [claude-code, copilot]    # copilot, claude-code, cursor, codex; [] = AGENTS.md only
 scm: github                      # github, gitlab, bitbucket, azure-repos, none

@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.3.0 |
+| Version | 0.4.0 |
 | Status | Draft for pilot |
 | Owner | `{{PLATFORM_LEAD}}` |
 | Applies to | Every team at `{{ORG_NAME}}`: full packs for Java, React, Python, Go, Node.js and Rust; a generic pack for any other language |
@@ -1412,7 +1412,7 @@ The `keystone` CLI turns the central repository into the right files in each tea
 ### 10.3 `keystone.yaml` (in each team repository)
 
 ```yaml
-keystone_version: "0.1"          # major.minor; patch releases apply automatically
+keystone_version: "0.4"          # major.minor; patch releases apply automatically
 stacks: [java]                    # any of: java, react, python, go, node, rust, generic
 tools: [copilot, claude-code]     # any of: copilot, claude-code, cursor, codex; [] for AGENTS.md only
 scm: github                       # github | gitlab | bitbucket | azure-repos | none
@@ -2546,3 +2546,4 @@ These must be answered in Phase 0.
 | 0.1.0 | 2026-12-25 | First draft: 69 rules, 7 skills, sync tool, gate, evaluation set, governance and rollout |
 | 0.2.0 | 2026-12-25 | Renamed to Keystone. Added 11 core rules (Keystone standard, docstrings, readability, performance), raised the core cap to 35, made CORE-013 Must and retired CORE-017. Added Go, Node.js and Rust packs, a generic pack, three skills, the docstring index and code audit, skip flags, per-repository SCM, CI and gate mode, and stack detection. Not yet adopted by any team, so released as a minor version |
 | 0.3.0 | 2026-12-25 | Adoption without loss: hand-written AGENTS.md, CLAUDE.md, Copilot and Cursor files are kept and linked to the rules, a hand-written PR template and team skills are kept. `keystone audit --update-baseline` accepts existing findings. The index splits by folder above `index.max_kb`. Minified, generated and build-output files are skipped. Detection reads `requirements*.txt`, `setup.cfg` and `Pipfile`, lists folders of one stack once, and reports code that no stack pack checks. Quieter gate: one CORE-027 finding per recursive function, CORE-032 flags `getattr` only when the result is called, CORE-008 flags only broad Python exceptions. Keystone's own CI runs lint, tests, Semgrep rule tests and the docs build. Released as standalone executables with one-line installers and a GitHub Action, so no Python is needed; the docs site builds on Vercel |
+| 0.4.0 | 2026-12-26 | Security scan: `keystone scan` checks code (55 rules for Python, JavaScript and TypeScript, Java, Kotlin, Go and C#), secrets (masked in every output) and dependencies (14 lockfile and manifest formats) entirely offline, and writes PDF, HTML, SARIF and JSON reports with the flagged line, why it matters, how to fix it and safer code. `keystone vulndb` imports or updates the local OSV vulnerability database. `--fail-on` and `--update-baseline` for CI adoption. Linting and indexing skip Python virtual environments of any name. Licensed under Apache-2.0 with LICENSE and NOTICE in every release. The Windows installer makes `keystone` usable in the same session |

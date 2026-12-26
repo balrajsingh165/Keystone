@@ -3,7 +3,7 @@
 #
 #   curl -fsSL https://github.com/balrajsingh165/Keystone/releases/latest/download/install.sh | sh
 #
-# KEYSTONE_VERSION      release tag to install, such as v0.3.0 (default: the latest release)
+# KEYSTONE_VERSION      release tag to install, such as v0.4.0 (default: the latest release)
 # KEYSTONE_INSTALL_DIR  where to put the keystone command (default: ~/.local/bin)
 # KEYSTONE_DOWNLOAD_URL folder holding the release files, for a mirror (default: GitHub Releases)
 set -eu

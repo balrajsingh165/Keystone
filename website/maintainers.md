@@ -25,7 +25,7 @@ keystone build                  # render every stack x tool into dist/ to inspec
 2. Merge to `main`, then tag:
 
     ```bash
-    git tag v0.3.0 && git push origin v0.3.0
+    git tag v0.4.0 && git push origin v0.4.0
     ```
 
 3. `.github/workflows/release.yml` checks the version, runs `keystone lint` and the tests, builds an executable on each platform (Linux x64 and arm64, macOS arm64 and x64, Windows x64) with `tools/keystone/release.py --binary`, runs each one in an empty repository, and attaches them with `install.sh`, `install.ps1`, `SHA256SUMS` and the wheel to a GitHub Release. Before tagging, run the workflow by hand (*Actions → release → Run workflow*): that dry run builds and tests everything and publishes nothing.

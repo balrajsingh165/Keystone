@@ -10,7 +10,7 @@ hide:
 <div class="ks-hero__inner" markdown>
 <img class="ks-hero__logo" src="assets/logo.svg" alt="Keystone logo">
 <div class="ks-hero__text" markdown>
-<span class="ks-hero__eyebrow">AI Code Guardrails · v0.3.0</span>
+<span class="ks-hero__eyebrow">AI Code Guardrails · v0.4.0</span>
 
 # One rulebook for every AI coding tool
 
