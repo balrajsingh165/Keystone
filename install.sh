@@ -3,9 +3,10 @@
 #
 #   curl -fsSL https://github.com/balrajsingh165/Keystone/releases/latest/download/install.sh | sh
 #
-# KEYSTONE_VERSION      release tag to install, such as v0.4.0 (default: the latest release)
+# KEYSTONE_VERSION      release tag to install, such as v0.4.1 (default: the latest release)
 # KEYSTONE_INSTALL_DIR  where to put the keystone command (default: ~/.local/bin)
 # KEYSTONE_DOWNLOAD_URL folder holding the release files, for a mirror (default: GitHub Releases)
+# KEYSTONE_LOCAL_DIR    unzipped offline kit to install from, with no network at all
 set -eu
 
 repo="balrajsingh165/Keystone"
@@ -34,8 +35,15 @@ fi
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-curl -fsSL "$base/$asset" -o "$tmp/keystone"
-curl -fsSL "$base/SHA256SUMS" -o "$tmp/SHA256SUMS"
+fetch() {
+  if [ -n "${KEYSTONE_LOCAL_DIR:-}" ]; then
+    cp "$KEYSTONE_LOCAL_DIR/$1" "$2"
+  else
+    curl -fsSL "$base/$1" -o "$2"
+  fi
+}
+fetch "$asset" "$tmp/keystone"
+fetch SHA256SUMS "$tmp/SHA256SUMS"
 
 expected="$(awk -v name="$asset" '$2 == name || $2 == "*" name { print $1 }' "$tmp/SHA256SUMS")"
 if command -v sha256sum >/dev/null 2>&1; then

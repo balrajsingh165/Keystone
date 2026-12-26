@@ -7,7 +7,7 @@ branding:
 
 inputs:
   version:
-    description: Release tag to install, such as v0.4.0. Pin it to the version in keystone.yaml.
+    description: Release tag to install, such as v0.4.1. Pin it to the version in keystone.yaml.
     required: false
     default: latest
 

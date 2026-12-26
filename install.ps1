@@ -4,9 +4,10 @@ Install the Keystone CLI on Windows. Nothing else is needed: no Python, no Node.
 
   irm https://github.com/balrajsingh165/Keystone/releases/latest/download/install.ps1 | iex
 
-KEYSTONE_VERSION      release tag to install, such as v0.4.0 (default: the latest release)
+KEYSTONE_VERSION      release tag to install, such as v0.4.1 (default: the latest release)
 KEYSTONE_INSTALL_DIR  where to put keystone.exe (default: %LOCALAPPDATA%\Programs\keystone)
 KEYSTONE_DOWNLOAD_URL folder holding the release files, for a mirror (default: GitHub Releases)
+KEYSTONE_LOCAL_DIR    unzipped offline kit to install from, with no network at all
 #>
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -28,8 +29,13 @@ New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
     $exe = Join-Path $tmp 'keystone.exe'
     $sums = Join-Path $tmp 'SHA256SUMS'
-    Invoke-WebRequest -UseBasicParsing -Uri "$base/$asset" -OutFile $exe
-    Invoke-WebRequest -UseBasicParsing -Uri "$base/SHA256SUMS" -OutFile $sums
+    foreach ($pair in @(@($asset, $exe), @('SHA256SUMS', $sums))) {
+        if ($env:KEYSTONE_LOCAL_DIR) {
+            Copy-Item -Path (Join-Path $env:KEYSTONE_LOCAL_DIR $pair[0]) -Destination $pair[1]
+        } else {
+            Invoke-WebRequest -UseBasicParsing -Uri "$base/$($pair[0])" -OutFile $pair[1]
+        }
+    }
 
     $line = Get-Content $sums | Where-Object { ($_ -split '\s+')[1] -in @($asset, "*$asset") } | Select-Object -First 1
     $expected = if ($line) { ($line -split '\s+')[0].ToLower() } else { '' }

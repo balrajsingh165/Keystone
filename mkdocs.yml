@@ -112,6 +112,7 @@ plugins:
 nav:
   - Home: index.md
   - Install and quick start: install.md
+  - Offline install: offline.md
   - Configuration: configuration.md
   - Skips and gate modes: skips-and-gate.md
   - CLI reference: cli.md

@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4.0 |
+| Version | 0.4.1 |
 | Status | Draft for pilot |
 | Owner | `{{PLATFORM_LEAD}}` |
 | Applies to | Every team at `{{ORG_NAME}}`: full packs for Java, React, Python, Go, Node.js and Rust; a generic pack for any other language |
@@ -335,7 +335,7 @@ keystone/
 ├── website/                       # documentation site pages (hand-maintained)
 ├── overrides/                     # documentation theme override: the Fortiqo products bar
 ├── tools/
-│   └── keystone/                  # the CLI, its tests, and release.py
+│   └── keystone/                  # the CLI, its tests, and release.py (executables, bill of materials, offline kit)
 ├── gate/
 │   ├── semgrep/
 │   ├── archunit/
@@ -1667,7 +1667,7 @@ When markers sit in more than one top-level folder and the folders differ in sta
 
 Rules:
 
-1. `scan` reads files only. It skips build output, dependency folders, virtual environments, binary files, minified bundles and files over 1 MB, and any path given with `--exclude`. The report folder is always excluded.
+1. `scan` reads files only. In a git repository it scans the files git tracks or would track, so anything the project ignores is skipped. It also skips build output, dependency folders, virtual environments, binary files, minified bundles and files over 1 MB, and any path given with `--exclude`. The report folder is always excluded.
 2. The dependency check matches against a local database only (`~/.keystone/vulndb.sqlite`, or `KEYSTONE_VULNDB`, or `--db`). `keystone vulndb import <files>` loads OSV archives that were downloaded elsewhere, for machines without internet access. `keystone vulndb update` downloads the public per-ecosystem archives itself. When there is no database, the check is skipped and the report says so.
 3. Reports go to `--out` (default `keystone-report/`) in the formats given by `--format` (default `pdf,html,sarif`):
    - **PDF**: cover with the overall rating, executive summary with severity counts, a chart by check and the most affected files and weakness types, an index of findings with page numbers, one page section per finding with the code around the line, the flagged line highlighted, why it matters, how to fix and safer code, and an appendix on method and coverage.
@@ -2531,8 +2531,8 @@ These must be answered in Phase 0.
 ### 21.4 Distribution and release
 
 - Keystone ships as a standalone executable for Linux (x64, arm64), macOS (arm64, x64) and Windows (x64). Each carries its own runtime and the content of its version, so a team in any language installs it without Python, Node or a checkout.
-- A release is a tag `vX.Y.Z` that equals `VERSION`. `.github/workflows/release.yml` runs `keystone lint` and the tests, builds each executable with `tools/keystone/release.py --binary` on its own platform, runs it in an empty repository, and attaches the executables, `install.sh`, `install.ps1`, `LICENSE`, `NOTICE`, `SHA256SUMS`, and a wheel and sdist to a GitHub Release. Running the workflow by hand is a dry run that publishes nothing.
-- People install with `install.sh` or `install.ps1`, which pick the right executable, check its SHA-256 and put `keystone` on the PATH. CI on GitHub uses `action.yml`; any other CI runs `install.sh`. Python users may install the wheel, as `keystone-guardrails`, never `keystone`.
+- A release is a tag `vX.Y.Z` that equals `VERSION`. `.github/workflows/release.yml` runs `keystone lint` and the tests, builds each executable with `tools/keystone/release.py --binary` on its own platform, runs it in an empty repository, and attaches the executables, `install.sh`, `install.ps1`, `LICENSE`, `NOTICE`, a CycloneDX software bill of materials (`keystone-sbom.cdx.json`), `SHA256SUMS`, a wheel and sdist, and `keystone-offline-kit.zip` (every file above plus the offline guide) to a GitHub Release. Running the workflow by hand is a dry run that publishes nothing.
+- People install with `install.sh` or `install.ps1`, which pick the right executable, check its SHA-256 and put `keystone` on the PATH. `KEYSTONE_DOWNLOAD_URL` points them at an internal mirror; `KEYSTONE_LOCAL_DIR` installs from an unzipped offline kit with no network. CI on GitHub uses `action.yml`; any other CI runs `install.sh`. Python users may install the wheel, as `keystone-guardrails`, never `keystone`.
 - The CLI finds its content from `--source`, then `KEYSTONE_SOURCE`, then a checkout of this repository, then the bundled copy.
 - Teams pin an exact version. Supported versions are the current minor and the one before.
 - Keystone is licensed under the Apache License, Version 2.0 (`LICENSE`, `NOTICE`). Teams may use, change and redistribute it, including inside closed internal systems, provided they keep the licence and notice.
@@ -2547,3 +2547,4 @@ These must be answered in Phase 0.
 | 0.2.0 | 2026-12-25 | Renamed to Keystone. Added 11 core rules (Keystone standard, docstrings, readability, performance), raised the core cap to 35, made CORE-013 Must and retired CORE-017. Added Go, Node.js and Rust packs, a generic pack, three skills, the docstring index and code audit, skip flags, per-repository SCM, CI and gate mode, and stack detection. Not yet adopted by any team, so released as a minor version |
 | 0.3.0 | 2026-12-25 | Adoption without loss: hand-written AGENTS.md, CLAUDE.md, Copilot and Cursor files are kept and linked to the rules, a hand-written PR template and team skills are kept. `keystone audit --update-baseline` accepts existing findings. The index splits by folder above `index.max_kb`. Minified, generated and build-output files are skipped. Detection reads `requirements*.txt`, `setup.cfg` and `Pipfile`, lists folders of one stack once, and reports code that no stack pack checks. Quieter gate: one CORE-027 finding per recursive function, CORE-032 flags `getattr` only when the result is called, CORE-008 flags only broad Python exceptions. Keystone's own CI runs lint, tests, Semgrep rule tests and the docs build. Released as standalone executables with one-line installers and a GitHub Action, so no Python is needed; the docs site builds on Vercel |
 | 0.4.0 | 2026-12-26 | Security scan: `keystone scan` checks code (55 rules for Python, JavaScript and TypeScript, Java, Kotlin, Go and C#), secrets (masked in every output) and dependencies (14 lockfile and manifest formats) entirely offline, and writes PDF, HTML, SARIF and JSON reports with the flagged line, why it matters, how to fix it and safer code. `keystone vulndb` imports or updates the local OSV vulnerability database. `--fail-on` and `--update-baseline` for CI adoption. Linting and indexing skip Python virtual environments of any name. Licensed under Apache-2.0 with LICENSE and NOTICE in every release. The Windows installer makes `keystone` usable in the same session |
+| 0.4.1 | 2026-12-26 | Enterprise delivery: every release carries a CycloneDX software bill of materials and an offline kit, and the installers take `KEYSTONE_LOCAL_DIR` to install from it with no network. `keystone scan` follows the project's `.gitignore` in a git repository, so built sites and other ignored output are not scanned. The dependency check reports a vulnerability published under several IDs once, keeping the record with a summary and score, and titles advisories without a summary from their details. Verified against the real public advisory archives |

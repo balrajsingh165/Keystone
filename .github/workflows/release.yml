@@ -86,11 +86,14 @@ jobs:
         with:
           path: tools/keystone/dist
           merge-multiple: true
-      - name: Add installers and checksums
+      - name: Add installers, bill of materials, checksums and the offline kit
         working-directory: tools/keystone/dist
         run: |
           cp ../../../install.sh ../../../install.ps1 ../../../LICENSE ../../../NOTICE .
+          python ../release.py --sbom keystone-sbom.cdx.json
           sha256sum * > SHA256SUMS
+          python ../release.py --offline-kit .
+          sha256sum keystone-offline-kit.zip >> SHA256SUMS
           cat SHA256SUMS
       - name: GitHub release
         if: github.ref_type == 'tag'

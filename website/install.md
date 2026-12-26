@@ -19,7 +19,7 @@ irm https://github.com/balrajsingh165/Keystone/releases/latest/download/install.
 Pin a version the way the whole team does, so everyone runs the same rules:
 
 ```bash
-curl -fsSL https://github.com/balrajsingh165/Keystone/releases/latest/download/install.sh | KEYSTONE_VERSION=v0.4.0 sh
+curl -fsSL https://github.com/balrajsingh165/Keystone/releases/latest/download/install.sh | KEYSTONE_VERSION=v0.4.1 sh
 ```
 
 Check it works with `keystone --version`.
@@ -27,9 +27,9 @@ Check it works with `keystone --version`.
 **In CI on GitHub Actions:**
 
 ```yaml
-- uses: balrajsingh165/Keystone@v0.4.0
+- uses: balrajsingh165/Keystone@v0.4.1
   with:
-    version: v0.4.0
+    version: v0.4.1
 - run: keystone check
 ```
 
@@ -38,6 +38,8 @@ Check it works with `keystone --version`.
 **From Python**, if you prefer: `pip install` the `keystone_guardrails` wheel from the
 [release page](https://github.com/balrajsingh165/Keystone/releases). Never `pip install keystone`:
 that name on PyPI is an unrelated project.
+
+**Without internet access**, use the offline kit attached to every release: see [Offline install](offline.md). Each release also carries a software bill of materials, `keystone-sbom.cdx.json`.
 
 ## Quick start in a team repository
 
