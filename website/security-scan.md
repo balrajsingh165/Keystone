@@ -21,7 +21,7 @@ Report: keystone-report/keystone-scan.sarif
 | Check | Finds |
 |---|---|
 | Code | SQL, command and code injection, unsafe deserialisation, weak hashing and ciphers, disabled certificate checks, cross-site scripting sinks, open redirects and missing timeouts in Python, JavaScript and TypeScript, Java, Kotlin, Go and C# |
-| Secrets | Cloud and service keys, tokens, private keys, JWTs, passwords in URLs and hard-coded credentials in any text file. Values are masked in every report |
+| Secrets | Cloud and service keys, tokens, private keys, JWTs, passwords in URLs and hard-coded credentials in any text file, lockfiles included, and unquoted passwords in `.env`, `.properties`, INI and YAML files. Values are masked in every report |
 | Dependencies | Packages with a published vulnerability, read from lockfiles and manifests for npm, Python, Go, Rust, Java, Ruby, PHP and .NET |
 
 Every finding has a rule, a CWE and an OWASP category, the code around the line with the line itself highlighted, why it matters, how to fix it and a safer code example. Dependency findings name the installed version, the first fixed version and the command that upgrades it.
@@ -59,7 +59,7 @@ The dependency check uses a local database of advisories in the open OSV format.
 
 `keystone vulndb status` shows how many advisories the database holds and when it was updated. The database lives in `~/.keystone/vulndb.sqlite`; point elsewhere with `--db` or `KEYSTONE_VULNDB`, for example to a shared read-only copy.
 
-Without a database the dependency check is skipped and the report says so.
+Without a database the dependency check is skipped and the report says so. A database older than 30 days is noted in the report; refresh it with `keystone vulndb update` or a new import.
 
 ## In CI
 
@@ -88,3 +88,13 @@ This writes `.keystone/scan-baseline.json`. Commit it. Later scans report only n
 | `--exclude` | | Glob of paths to skip, repeatable, for example `--exclude "tests/fixtures/*"` |
 | `--db` | `~/.keystone/vulndb.sqlite` | Vulnerability database file |
 | `--update-baseline` | | Accept every current finding |
+
+## Coverage and limits
+
+Know what a clean report does and does not prove:
+
+- **Files.** In a git repository the scan covers the files git tracks or would track. Build output, dependency folders, virtual environments, binary files and files over 1 MB are left out; lockfiles and manifests are read up to 64 MB. Minified files get the secret check but not the code rules. Every file left out or covered in part is listed in the report's appendix, and the overall rating is never Clean when coverage was partial or the baseline hid findings.
+- **Code rules match one line at a time.** They find a dangerous call on the line where it is written. They do not follow a value from where it enters to where it is used across lines, functions or files, so treat the code check as a fast first pass alongside code review, not as a full data-flow analysis. Code rules cover Python, JavaScript and TypeScript, Java, Kotlin, Go and C#; other languages get the secret and dependency checks only.
+- **Secrets.** Known key formats are found in any file. Generic passwords are found when quoted, and also unquoted in configuration files. A generic password in a test file is rated medium; a known key format keeps its rating everywhere.
+- **Dependencies.** Only exact versions are matched: lockfiles, and manifests with pinned versions. Maven versions inherited from a parent POM or a BOM are not resolved. Known malicious packages are always critical; withdrawn advisories are not reported.
+- **Releases.** The executables are not code-signed yet. Check every download against `SHA256SUMS`, as the installers do.
