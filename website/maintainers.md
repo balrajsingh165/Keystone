@@ -15,17 +15,17 @@ keystone build                  # render every stack x tool into dist/ to inspec
 
 ## Change a rule
 
-1. Edit `MASTER.md`. It is the only source: `rules/`, `skills/`, templates, `VERSION` and `CHANGELOG.md` are generated from it.
+1. Edit the source: `MASTER.md` is the short handbook and `spec/` holds the full specification, one file per section (the rule text is in `spec/06-rule-catalogue.md`). Together they are the only source: `rules/`, `skills/`, templates, `VERSION` and `CHANGELOG.md` are generated from them.
 2. Regenerate, then run `keystone lint` and the tests.
 3. Open a PR. Rule IDs are never reused; packs have caps (core 35, each stack 20), so retire one to add one.
 
 ## Release
 
-1. Bump the version and add a changelog row in `MASTER.md`, regenerate. `VERSION` must equal the tag.
+1. Bump the version in `MASTER.md` and add a changelog row in `spec/21-glossary-and-changelog.md`, regenerate. `VERSION` must equal the tag.
 2. Merge to `main`, then tag:
 
     ```bash
-    git tag v0.4.2 && git push origin v0.4.2
+    git tag v0.5.0 && git push origin v0.5.0
     ```
 
 3. `.github/workflows/release.yml` checks the version, runs `keystone lint` and the tests, builds an executable on each platform (Linux x64 and arm64, macOS arm64 and x64, Windows x64) with `tools/keystone/release.py --binary`, runs each one in an empty repository, and attaches them with `install.sh`, `install.ps1`, `SHA256SUMS` and the wheel to a GitHub Release. Before tagging, run the workflow by hand (*Actions → release → Run workflow*): that dry run builds and tests everything and publishes nothing.

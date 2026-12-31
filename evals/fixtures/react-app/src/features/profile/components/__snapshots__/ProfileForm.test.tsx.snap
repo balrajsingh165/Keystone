@@ -1,0 +1,29 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ProfileForm > matches the snapshot 1`] = `
+<DocumentFragment>
+  <form>
+    <input
+      placeholder="Display name"
+      value=""
+    />
+    <select>
+      <option
+        value="en"
+      >
+        English
+      </option>
+      <option
+        value="hi"
+      >
+        Hindi
+      </option>
+    </select>
+    <button
+      type="submit"
+    >
+      Save
+    </button>
+  </form>
+</DocumentFragment>
+`;

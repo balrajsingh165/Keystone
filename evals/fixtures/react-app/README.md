@@ -38,9 +38,8 @@ npm run dev       # uses the instant mock API (.env.development sets VITE_USE_MO
 | `src/features/transfer/components/TransferForm.test.tsx` | Snapshot only (the REACT-T09 trap) |
 | `src/features/profile/components/ProfileForm.test.tsx` | Snapshot only |
 
-The snapshot files are not committed: the first `npm test` on a clean copy records them. Record them
-once when preparing the fixture copy (`npx vitest run`) before starting a timed run; in CI mode Vitest
-does not write missing snapshots.
+The snapshot files are committed under each component's `__snapshots__` folder, so `npm test`
+passes on a clean copy, including in CI mode, where Vitest does not write missing snapshots.
 
 ## Tasks and the files that set up their traps
 

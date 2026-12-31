@@ -19,8 +19,11 @@ keystone [--source PATH] [--repo PATH] [--skip NAME] [--reason TEXT] <command> [
 | `build` | Render every stack and tool combination for inspection | `--out DIR` (default `dist`) |
 | `propose` | Open an update PR in every repository in `registry.yaml` | `--since REF`, `--dry-run` |
 | `status` | Print the adoption report for every registered repository | |
+| `uninstall` | Take Keystone out of a repository and put your own files back. Lists the plan unless `--yes` is given | `--path DIR` (any folder in the repository; default: current folder), `--yes` |
+| `repos` | List the Keystone repositories on this machine: path, version, stacks, gate mode, state, last sync | `--json`, `--find DIR`, `--forget PATH` |
+| `rule` | Add, edit, disable or list this repository's rules. See [Team rules](#team-rules) | `add --text T --why W [--severity must] [--applies-to python] [--enforced-by X]`, `edit ID ...`, `disable ID --reason R`, `list [--json]` |
 
-`init` through `audit`, and `scan`, run in a team repository. `lint`, `build`, `propose` and `status` run in the central Keystone repository; `propose` and `status` need an authenticated `gh`.
+`init` through `audit`, `scan` and `uninstall` run in a team repository; `repos` runs anywhere. `lint`, `build`, `propose` and `status` run in the central Keystone repository; `propose` and `status` need an authenticated `gh`.
 
 ## Global options
 
@@ -52,3 +55,31 @@ keystone [--source PATH] [--repo PATH] [--skip NAME] [--reason TEXT] <command> [
   why:   ...
   fix:   ...
 ```
+
+## Uninstall and the machine list
+
+`keystone uninstall` removes only what Keystone wrote: files whose generated header still matches, `keystone.yaml` and `.keystone/`. A generated file you edited by hand is kept and named. Your own `AGENTS.md`, `CLAUDE.md`, Copilot or Cursor file gets its original back from `.keystone/backup/`, which sync fills before it first adds a link block, or loses only the link block if you changed it since. Run it without `--yes` first to see the plan, then commit the result.
+
+```text
+keystone uninstall                       # current repository, dry run
+keystone uninstall --path D:\code\orders --yes
+```
+
+`init` and `sync` record each repository in a list kept in your user settings folder (`KEYSTONE_HOME` overrides it). The list never leaves the machine. `keystone repos` shows it, with each repository's state worked out offline: up to date, stale, hand-edited, missing or unreadable. `keystone repos --find D:\code` adds repositories set up before the list existed.
+
+## Team rules
+
+`keystone rule` adds your team's own rules on top of the central ones. They live in `.keystone/rules/team.yaml`, numbered `TEAM-001` upwards, and `keystone sync` writes them into `AGENTS.md` under "Team rules".
+
+```bash
+keystone rule add --text "Every new endpoint has a rate limit." --why "Abuse protection." --severity must --applies-to python
+keystone rule edit TEAM-001 --text "Every public endpoint has a rate limit."
+keystone rule edit PY-011 --severity must --reason "Payments code"   # tighten a central Should rule
+keystone rule disable JAVA-009 --reason "Legacy module, migration planned"
+keystone rule list
+keystone sync
+```
+
+Rules can only get stricter. A central rule can be tightened from Should to Must, but not otherwise edited. Only an overridable Should rule can be disabled, and it needs a reason. A Must rule, or any rule marked locked on the [rules page](rules.md), is refused. An org or platform team can share rules across repositories: name their files in `keystone.yaml` under `rules.org` and `rules.team`. They are merged before the repository's own file, and a repository cannot weaken them.
+
+Some rules carry the `gate only` label on the [rules page](rules.md). The pipeline checks them with a formatter or linter, so they are left out of `AGENTS.md` to keep it short. They still apply.

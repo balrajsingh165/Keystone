@@ -10,7 +10,7 @@ hide:
 <div class="ks-hero__inner" markdown>
 <img class="ks-hero__logo" src="assets/logo.svg" alt="Keystone logo">
 <div class="ks-hero__text" markdown>
-<span class="ks-hero__eyebrow">AI Code Guardrails · v0.4.2</span>
+<span class="ks-hero__eyebrow">AI Code Guardrails · v0.5.0</span>
 
 # One rulebook for every AI coding tool
 
@@ -24,7 +24,7 @@ hide:
 
 ## What it does
 
-- **One source.** All rules live in one central `MASTER.md`. Keystone renders them into each repository as `AGENTS.md`, `CLAUDE.md`, skill folders and tool rule files for Claude Code, GitHub Copilot, Codex and Cursor.
+- **One source.** All rules live in one central place: `MASTER.md`, a short handbook, and the full specification in `spec/`. Keystone renders them into each repository as `AGENTS.md`, `CLAUDE.md`, skill folders and tool rule files for Claude Code, GitHub Copilot, Codex and Cursor.
 - **No drift.** Every generated file carries a content hash. `keystone check` fails in CI if a file is missing, stale or edited by hand.
 - **The Keystone standard.** Small functions, shallow nesting, no recursion, bounded loops, fail-fast checks, no shared mutable state, zero warnings.
 - **Docstrings, not comments.** `keystone index` writes `.keystone/index.md`, a map of every public unit and its docstring, so the AI reads the map instead of the whole codebase.
