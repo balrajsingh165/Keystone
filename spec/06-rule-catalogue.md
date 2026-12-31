@@ -4,7 +4,7 @@
 
 ## 6. Rule catalogue
 
-Rule text in these tables is canonical. Copy it verbatim into `rules/*.yaml`. Thresholds refer to section 1.3. "Origin" is `TBD` for every rule in version 0.1.0 and MUST be filled from real review comments and incidents during Phase 0 (section 17); any rule still without an origin at the end of the pilot is retired.
+Rule text in these tables is canonical and `rules/*.yaml` carries the same text; `keystone lint` fails when a row and its YAML entry differ in severity, rule text or enforced-by, or when either side has a rule the other lacks. Thresholds refer to section 1.3. "Origin" is `TBD` for every rule in version 0.1.0 and MUST be filled from real review comments and incidents during Phase 0 (section 17); any rule still without an origin at the end of the pilot is retired.
 
 ### 6.1 Core rules — all stacks
 
