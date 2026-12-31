@@ -257,7 +257,7 @@ Every failure names the rule, the file and line, why it matters and how to fix i
 
 `keystone scan` runs entirely on your machine. No code, dependency list or finding leaves it.
 
-- **Code:** line rules for injection, unsafe deserialisation, weak cryptography, disabled certificate checks, cross-site scripting, open redirects and more, in Python, JavaScript and TypeScript, Java, Kotlin, Go, C# and Solidity. Data-flow checks also follow user input across lines and functions in the same file to the call that misuses it.
+- **Code:** line rules for injection, unsafe deserialisation, weak cryptography, disabled certificate checks, cross-site scripting, open redirects and more, in Python, JavaScript and TypeScript, Java, Kotlin, Go, C#, Solidity, PHP, Ruby, C and C++, Rust, Swift, Scala, Dart, shell and PowerShell, and a general rule set for every other language. In the first six, data-flow checks also follow user input across lines and functions in the same file to the call that misuses it. Every report says how deeply each language was checked.
 - **Secrets:** keys, tokens, private keys and passwords in any text file. The value is masked in every report, and a secret can never be accepted into the baseline.
 - **Dependencies:** known vulnerabilities in 14 kinds of lockfile and manifest, from a local database you update with `keystone vulndb update`.
 
