@@ -1675,9 +1675,9 @@ Rules:
    - **SARIF 2.1.0**: for code-scanning dashboards and pull request annotations.
    - **JSON**: the full result, for custom reporting.
 4. The exit code is 1 when a finding is at or above `--fail-on` (default `high`; `none` never fails), else 0.
-5. `--update-baseline` accepts every current finding into `.keystone/scan-baseline.json`, by a fingerprint that survives line moves. Later scans report only new findings and give the accepted count.
+5. `--update-baseline` accepts every current finding except secrets into `.keystone/scan-baseline.json`, by a fingerprint that survives line moves. Later scans report only new findings and give the accepted count. A secret is never accepted, even if a baseline file lists it: it must be removed and rotated (section 11.6).
 6. Secret values never appear in any report, console line or baseline, including lines shown from lockfiles and manifests: at most their first four characters and a quarter of the value, nothing for values under 8 characters, followed by `****`.
-7. Severity: for code and secrets it is set by the rule; for dependencies it comes from the advisory's CVSS v3 base score (9.0 critical, 7.0 high, 4.0 medium, below that low), or its published rating when there is no score. A known malicious package (an `MAL-` advisory) is always critical, and withdrawn advisories are not reported. A password-shaped value in a test file is rated medium; known key formats keep their rating everywhere.
+7. Severity: for code and secrets it is set by the rule; for dependencies it comes from the advisory's CVSS v3 base score (9.0 critical, 7.0 high, 4.0 medium, below that low), or its published rating when there is no score. A known malicious package (an `MAL-` advisory) is always critical, and withdrawn advisories are not reported. A password-shaped value in a test file is rated medium; known key formats keep their rating everywhere. A code finding in a test file is rated one level lower than the rule's severity, but never below low.
 8. The overall rating is set by the most severe finding. With no findings it is Clean only when all three checks ran over every file and the baseline hid nothing; otherwise it is Incomplete or Accepted risk, and the report says why.
 
 ---
@@ -1694,9 +1694,9 @@ Every PR runs these stages. Checks apply to new and changed code only (section 1
 | G2 | Secrets | `{{SECRET_SCANNER}}` | CORE-005 | Yes, in every mode |
 | G3 | Lint and format | ESLint, Ruff, Java static analysis, golangci-lint, Clippy | CORE-008, 011, 013, 030, 031, 033; REACT-001, 005, 006, 008, 013; PY-001, 004, 005, 009, 010; GO-001, 002, 007, 012; NODE-001, 003, 004, 006, 007; RUST-001, 002, 007, 009 | Must rules only |
 | G4 | Pattern rules | Semgrep | CORE-004, 009, 010, 012, 018, 023, 027, 028, 029, 032; JAVA-002, 007, 008, 010, 014; PY-003, 007; GO-003, 005, 008; NODE-005, 008; RUST-004, 005, 006 | Yes |
-| G5 | Architecture | ArchUnit, ESLint restricted imports, import-linter, dependency-cruiser | JAVA-001, 003, 004, 006; REACT-002, 003; PY-006; NODE-009 | Yes |
+| G5 | Architecture | `gate/scripts/architecture.py`: ArchUnit, import-linter, dependency-cruiser, golangci-lint, Clippy | JAVA-001, 003, 004, 006; REACT-002, 003; PY-006; NODE-009 | Yes |
 | G6 | Tests and coverage | Test runner, `{{STATIC_ANALYSIS}}` | CORE-007; JAVA-012; REACT-011; PY-012 | Yes |
-| G7 | Duplication | `{{STATIC_ANALYSIS}}` | CORE-002 | Yes |
+| G7 | Duplication | `gate/scripts/duplication.py` (offline), or `{{STATIC_ANALYSIS}}` | CORE-002 | Yes |
 | G8 | Dependencies | Dependency diff against the allow-list; vulnerability scan | CORE-003; PY-008; REACT-015 | Yes |
 | G9 | Contract | API and schema diff | CORE-021 | Yes |
 | G10 | PR hygiene | Size and template check | CORE-016, 024 | Size above `PR_BLOCK_LINES` only |
@@ -1704,7 +1704,7 @@ Every PR runs these stages. Checks apply to new and changed code only (section 1
 | G12 | Human approval | CODEOWNERS | All | Yes; two approvals on critical paths |
 | G13 | Docstrings and comments | `keystone audit` | CORE-025 | Yes |
 
-Each repository's `gate_mode` and `gate_modes` decide the mode of each stage; `skip.gate_stages` removes a stage (section 10.13). The Jenkins pipeline and the GitHub Actions workflow both read these from `keystone.yaml`.
+Each repository's `gate_mode` and `gate_modes` decide the mode of each stage; `skip.gate_stages` removes a stage (section 10.13). The Jenkins pipeline and the GitHub Actions workflow both read these from `keystone.yaml`, and they read it, the gate scripts, the Semgrep rules and the allow-list from the PR's base commit, never from the PR itself. A PR that changes them gets a warning and is checked with the old settings until it merges, so a PR cannot switch off the gate that checks it. Only the first PR that adds Keystone, when the base has no `keystone.yaml`, is checked with its own settings. CODEOWNERS must cover `keystone.yaml`, `.keystone/` and the CI workflow folder.
 
 ### 11.2 Failure message format
 
@@ -1926,6 +1926,8 @@ mode: observe        # observe | warn | block
 | **block** | Must-rule failures block the merge | After the product team agrees |
 
 Each check moves through the modes on its own. A noisy check stays in warn while the others block.
+
+In GitHub Actions every stage's result goes to the run summary; stages in warn or block mode that fail are also listed in one PR comment, which later runs update (`gate/scripts/gate_report.py`). In Jenkins a failed observe stage stays green with the finding in the log, and a failed warn stage marks the build unstable.
 
 ### 11.6 Waivers
 
