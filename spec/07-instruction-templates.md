@@ -46,7 +46,7 @@ This file tells AI coding tools how to work in this repository. People follow th
 
 ## Non-negotiable rules
 
-The pipeline blocks a merge that breaks any of these.
+The pipeline checks these on every pull request.
 
 {{#each MUST_RULES}}
 - **[{{id}}]** {{text}}

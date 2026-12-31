@@ -6,7 +6,7 @@
 
 ### 11.1 Stages
 
-Every PR runs these stages. Checks apply to new and changed code only (section 11.4). Stages G8 to G11 call the scripts in `gate/scripts/`.
+Every PR runs these stages. Pattern rules, duplication, docstrings, contract and dependency-list checks apply to new and changed code only (section 11.4); lint, tests, architecture and the vulnerability check run on the whole repository. Stages G8 to G11 call the scripts in `gate/scripts/`.
 
 | # | Stage | Tool | Rules covered | Blocks merge in block mode |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ Every PR runs these stages. Checks apply to new and changed code only (section 1
 | G12 | Human approval | CODEOWNERS | All | Yes; two approvals on critical paths |
 | G13 | Docstrings and comments | `keystone audit` | CORE-025 | Yes |
 
-Each repository's `gate_mode` and `gate_modes` decide the mode of each stage; `skip.gate_stages` removes a stage (section 10.13). The Jenkins pipeline and the GitHub Actions workflow both read these from `keystone.yaml`, and they read it, the gate scripts, the Semgrep rules and the allow-list from the PR's base commit, never from the PR itself. A PR that changes them gets a warning and is checked with the old settings until it merges, so a PR cannot switch off the gate that checks it. Only the first PR that adds Keystone, when the base has no `keystone.yaml`, is checked with its own settings. CODEOWNERS must cover `keystone.yaml`, `.keystone/` and the CI workflow folder.
+Each repository's `gate_mode` and `gate_modes` decide the mode of each stage; `skip.gate_stages` removes a stage (section 10.13). The Jenkins pipeline and the GitHub Actions workflow both read these from `keystone.yaml`, and they read it, the gate scripts, the Semgrep rules and the allow-list from the PR's base commit, never from the PR itself. A PR that changes them gets a warning and is checked with the old settings until it merges, so a PR cannot change the settings, scripts, rules or baselines the gate uses. The pipeline file itself still arrives with the PR, so protect it with CODEOWNERS and make the gate a required check (section 11.8). Only the first PR that adds Keystone, when the base has no `keystone.yaml`, is checked with its own settings. CODEOWNERS must cover `keystone.yaml`, `.keystone/` and the CI workflow folder.
 
 ### 11.2 Failure message format
 
@@ -261,7 +261,20 @@ A waiver lets one PR merge with one named failure.
 
 ### 11.7 AI reviewer
 
-- Runs the `review-my-code` skill on the diff and posts one comment.
+- Runs the `review-my-code` skill on the diff. In Jenkins it posts one comment; in GitHub Actions it writes to the run log, because the job that reads the change holds no token that can comment.
 - It is advisory. It never approves and never blocks.
 - It uses only an approved AI tool, and sees only the diff and the files it calls.
 - Its comment starts by stating it is automated.
+
+### 11.8 Protecting the gate
+
+The gate is a control only when a PR cannot change it or go round it. Three things make that true, and the repository owner sets up the last two.
+
+- **Job layout.** The GitHub Actions workflow has three jobs. `static` reads the change with trusted scripts and never runs it. `build` runs the lint and test commands, which execute code from the PR, with a read-only token and no secrets. `gate` checks out only the base commit, posts the report and fails when a blocking stage failed; it is the one job that can write to the PR, and it runs no code from the PR.
+- **Trusted inputs.** Settings, scripts, Semgrep rules, the allow-list and the audit and scan baselines come from the base commit (`keystone --settings`). Inline `nosemgrep` comments are ignored. A PR that changes any of these files, a workflow or a scanner ignore file such as `.semgrepignore` gets a warning, and the ignore files are on the code-owner list below because Semgrep reads its ignore file from the change itself.
+- **Required check.** Make the job named `gate` a required status check on the default branch. Without that, a failing gate does not stop a merge.
+- **Code owners.** List `keystone.yaml`, `.keystone/`, `.github/workflows/`, `Jenkinsfile.keystone`, `.semgrepignore` and `.gitleaksignore` in CODEOWNERS and require code-owner review. The workflow file comes from the PR, so review is what stops a PR from editing the gate itself. Where the plan allows it, run the workflow as an organisation-level required workflow from a protected repository, so a PR cannot edit it at all.
+- **Jenkins.** Load `Jenkinsfile.keystone` from the target branch or a protected library, not from the PR branch. The pipeline takes no build parameter that changes the gate mode.
+- **Secrets stage.** G2 runs `keystone scan --checks secret --changed-since` on the changed files and on every commit in the PR, so a secret added and then removed is still found, and it always blocks. When `gitleaks` is installed on the runner it runs as well, with `.keystone/gate/gitleaks.toml` from the base commit when that file exists.
+- **Dependency stage.** G8 checks new dependencies against the allow-list, then runs `keystone scan --checks dependency` against a local advisory database: the file named by `KEYSTONE_VULNDB`, or a fresh download of the public archives when it is not set.
+

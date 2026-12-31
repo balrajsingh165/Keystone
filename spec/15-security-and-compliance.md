@@ -10,7 +10,7 @@ This section lists controls for `{{INFOSEC_CONTACT}}` to confirm. It does not re
 
 - Only AI tools approved by InfoSec are used, on enterprise plans.
 - Before approval, confirm with the vendor contract: whether prompts and code are used for model training, how long they are retained, where they are processed, and who can access them.
-- Third-party MCP servers, plugins and extensions for AI tools are on an allow-list. Anything else is blocked.
+- Third-party MCP servers, plugins and extensions for AI tools should be on an allow-list kept by the security contact. Keystone does not enforce this list; enforce it in each AI tool's own managed settings.
 
 ### 15.2 Data
 
@@ -24,9 +24,9 @@ This section lists controls for `{{INFOSEC_CONTACT}}` to confirm. It does not re
 An AI tool acts on what instruction files and skills say. A malicious or careless edit to one can make the AI write unsafe code in every later session. Therefore:
 
 - `AGENTS.md`, `CLAUDE.md`, tool rule files, skill folders and `keystone.yaml` are protected by CODEOWNERS.
-- Generated files carry a content hash, and `keystone check` fails the build on a hand edit.
-- Skills come only from the central repository. Installing a skill from the internet is not allowed; `keystone check` flags unknown skill folders.
-- Changes to the central repository need two approvals, one from the affected owner.
+- Generated files carry a content hash, and `keystone check` fails the build on a hand edit. The hash catches accidents and casual edits, not a determined editor, who can recompute it; code review of these paths is the control against tampering.
+- Keystone's skills come only from the central repository and are checked for drift. A team may keep its own hand-written skills in a tool's skill folder; `keystone check` fails on a folder that imitates a Keystone skill, but it does not read a team skill's content, so review team skills like code and do not install one from the internet.
+- Changes to the central repository need review by a code owner. With one maintainer today that is one approval; require two, one from the affected owner, as soon as a second maintainer is named.
 - The AI is told (CORE-019) not to edit these files, and the gate enforces it.
 - Skip flags cannot remove a rule with `overridable: false` or the drift, secret and approval stages. Every skip is recorded with its reason.
 

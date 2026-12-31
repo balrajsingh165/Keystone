@@ -6,8 +6,8 @@ Security fixes go into the latest release. The previous minor release gets a fix
 
 | Version | Supported |
 |---|---|
-| 0.4.x | Yes |
-| 0.3.x | Serious problems only |
+| 0.5.x | Yes |
+| 0.4.x | Serious problems only |
 | older | No |
 
 ## Reporting a vulnerability

@@ -6,7 +6,7 @@
 
 ### 8.1 Rules for examples
 
-- Each example is real code that compiles, passes the gate and has a test.
+- Each example is written to compile, pass the gate and be testable. The stack owner reviews it; the examples are not yet built in CI.
 - Each file is under 80 lines.
 - Each example starts with a comment listing the rule IDs it demonstrates. That `Demonstrates:` line and `File:` lines are the only comments allowed in an example; everything else is explained by docstrings (CORE-025).
 - At most six examples per stack. More than that and the AI stops reading them.

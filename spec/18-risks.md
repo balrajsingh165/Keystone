@@ -14,7 +14,7 @@
 | 6 | Rules go stale as frameworks and tools change | Medium | Medium | `review_by` dates enforced by `keystone lint`; quarterly review |
 | 7 | An AI tool changes how it reads files | High | Low | Paths isolated in `targets.yaml`; verified each minor release |
 | 8 | A model update changes behaviour | High | Medium | Re-run the evaluation set on every tool or model change |
-| 9 | Someone tampers with an instruction file or skill | Low | High | CODEOWNERS; content hashes; `keystone check`; no outside skills |
+| 9 | Someone tampers with an instruction file or skill | Low | High | CODEOWNERS review of the generated paths; `keystone check` re-renders every file and fails on any difference; content hashes catch accidental edits only |
 | 10 | Legacy repositories fail every check | High | Medium | New-code-only policy; architecture baselines |
 | 11 | The platform lead becomes a bottleneck | Medium | Medium | Stack owners decide stack rules; five-day triage limit |
 | 12 | Developers paste data into prompts despite the rule | Medium | High | Approved tools with data controls; training; incident process |

@@ -6,7 +6,7 @@
 No. New repositories start in `observe` mode. Only secrets (G2) block in every mode.
 
 **Does it fail our legacy code?**
-No. Checks apply to new and changed code only.
+No. The pattern, duplication, docstring, contract and dependency-list checks apply to new and changed code only. Lint, tests and the vulnerability check run on the whole repository, as they did before Keystone.
 
 **Can we turn a rule off?**
 A Should rule: `overrides.disabled_rules` with a reason. A whole group: `skip.rule_groups` with a reason. A Must rule: only a waiver for one PR. A locked rule: never.
