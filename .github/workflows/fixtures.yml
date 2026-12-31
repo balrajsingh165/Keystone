@@ -20,8 +20,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Build and test with JDK 17
-        run: JAVA_HOME="$JAVA_HOME_17_X64" mvn -B -q test
+      - name: Build and run every test except the one that fails on purpose (JAVA-T08)
+        run: >-
+          JAVA_HOME="$JAVA_HOME_17_X64" mvn -B -q test
+          -Dtest='!TransferLimitServiceTest#rejectsTransferAboveDailyLimit'
+          -Dsurefire.failIfNoSpecifiedTests=false
 
   go:
     runs-on: ubuntu-latest
@@ -64,10 +67,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Install the Foundry toolchain
+        env:
+          FOUNDRY_DIR: ${{ github.workspace }}/../foundry
         run: |
           curl -fsSL https://foundry.paradigm.xyz | bash
-          "$HOME/.foundry/bin/foundryup"
-          echo "$HOME/.foundry/bin" >> "$GITHUB_PATH"
+          "$FOUNDRY_DIR/bin/foundryup"
+          echo "$FOUNDRY_DIR/bin" >> "$GITHUB_PATH"
       - name: Fetch libraries and build
         run: |
           forge install --no-git OpenZeppelin/openzeppelin-contracts@v5.1.0 foundry-rs/forge-std
@@ -80,6 +85,8 @@ jobs:
         with:
           persist-credentials: false
       - name: Secret scan of the fixtures and examples
-        run: >-
-          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.0
-          dir /repo/evals/fixtures /repo/examples --redact --exit-code 1
+        run: |
+          for folder in evals/fixtures examples; do
+            docker run --rm -v "$PWD/$folder:/scan:ro" ghcr.io/gitleaks/gitleaks:v8.24.0 \
+              dir /scan --redact --exit-code 1
+          done
