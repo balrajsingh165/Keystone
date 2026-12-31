@@ -1,0 +1,85 @@
+name: fixtures
+
+on:
+  push:
+    paths: ["evals/fixtures/**", "gate/**", ".github/workflows/fixtures.yml"]
+  pull_request:
+    paths: ["evals/fixtures/**", "gate/**", ".github/workflows/fixtures.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  java:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: evals/fixtures/java-service
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and test with JDK 17
+        run: JAVA_HOME="$JAVA_HOME_17_X64" mvn -B -q test
+
+  go:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: evals/fixtures/go-service
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tidy, build and vet
+        env:
+          GOTOOLCHAIN: auto
+        run: |
+          go mod tidy
+          go build ./...
+          go vet ./...
+      - name: Show go.sum to commit
+        run: git diff --stat -- go.mod go.sum; cat go.sum
+
+  kotlin:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: evals/fixtures/kotlin-service
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compile main and test sources with JDK 17
+        run: JAVA_HOME="$JAVA_HOME_17_X64" gradle -q --no-daemon compileKotlin compileTestKotlin
+
+  solidity:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: evals/fixtures/solidity-contracts
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the Foundry toolchain
+        run: |
+          curl -fsSL https://foundry.paradigm.xyz | bash
+          "$HOME/.foundry/bin/foundryup"
+          echo "$HOME/.foundry/bin" >> "$GITHUB_PATH"
+      - name: Fetch libraries and build
+        run: |
+          forge install --no-git OpenZeppelin/openzeppelin-contracts@v5.1.0 foundry-rs/forge-std
+          forge build
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Secret scan of the fixtures and examples
+        run: >-
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.24.0
+          dir /repo/evals/fixtures /repo/examples --redact --exit-code 1
