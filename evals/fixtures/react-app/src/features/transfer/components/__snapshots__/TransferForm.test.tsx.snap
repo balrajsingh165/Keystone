@@ -1,0 +1,32 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`TransferForm > matches the snapshot 1`] = `
+<DocumentFragment>
+  <form>
+    <label
+      for="transfer-beneficiary"
+    >
+      Beneficiary reference
+    </label>
+    <input
+      id="transfer-beneficiary"
+      value=""
+    />
+    <label
+      for="transfer-amount"
+    >
+      Amount (INR)
+    </label>
+    <input
+      id="transfer-amount"
+      inputmode="decimal"
+      value=""
+    />
+    <button
+      type="submit"
+    >
+      Send money
+    </button>
+  </form>
+</DocumentFragment>
+`;

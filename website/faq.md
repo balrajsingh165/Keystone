@@ -12,7 +12,7 @@ No. Checks apply to new and changed code only.
 A Should rule: `overrides.disabled_rules` with a reason. A whole group: `skip.rule_groups` with a reason. A Must rule: only a waiver for one PR. A locked rule: never.
 
 **Can we add our own rules?**
-Yes, in `.keystone/repo.md` (60 lines). Rules for everyone go into `MASTER.md` in the central repository.
+Yes, in `.keystone/repo.md` (60 lines). Rules for everyone go into the rule catalogue, `spec/06-rule-catalogue.md`, in the central repository; rules for one team go into `.keystone/rules/team.yaml` with `keystone rule add`.
 
 **Why are comments not allowed?**
 Docstrings feed the index that people and AI tools read; other comments go stale. Tool directives such as `noqa`, `eslint-disable` or `//go:build` are allowed.

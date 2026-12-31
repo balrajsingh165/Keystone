@@ -39,6 +39,7 @@ commands:                        # copied into AGENTS.md; the gate runs lint (G3
 | `commands` | yes | `build`, `test`, `lint` |
 | `skills` | no | Omit to get every skill for your stacks. `[]` means the same as omitted |
 | `overrides.disabled_rules` | no | Turn off a Should rule: `- {id: PY-011, reason: "..."}`. Must and locked rules cannot be disabled |
+| `rules` | no | `org` and `team`: paths to shared team rules files, merged before `.keystone/rules/team.yaml`. See [Team rules](cli.md#team-rules) |
 | `options` | no | `copilot_legacy_instructions`, `cursor_rule_file`: extra pointer files, both `false` by default |
 | `skip` | no | See [Skips and gate](skips-and-gate.md) |
 | `index` | no | `include`, `exclude` (glob patterns), `include_tests` (default `false`), `max_kb` (default 64; above it the index is split by folder) |

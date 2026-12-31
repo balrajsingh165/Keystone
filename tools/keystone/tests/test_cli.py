@@ -641,3 +641,12 @@ def test_check_flags_a_long_folder_file(repo: Path, src: Source) -> None:
         "src/payments/AGENTS.md is 31 lines; a folder file may have 30. "
         "Move the rest to .keystone/repo.md."
     ) in check(repo, src)
+
+
+def test_lint_ignores_go_pseudo_versions_but_not_card_numbers() -> None:
+    from keystone.lint import _scan_line
+
+    pseudo = "github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761 // indirect"
+    assert _scan_line(pseudo) == []
+    card = " ".join(["4111"] + ["1111"] * 3)
+    assert "card-number-like value" in _scan_line(f"card {card}")
