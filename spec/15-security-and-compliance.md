@@ -25,7 +25,7 @@ An AI tool acts on what instruction files and skills say. A malicious or careles
 
 - `AGENTS.md`, `CLAUDE.md`, tool rule files, skill folders and `keystone.yaml` are protected by CODEOWNERS.
 - Generated files carry a content hash, and `keystone check` fails the build on a hand edit. The hash catches accidents and casual edits, not a determined editor, who can recompute it; code review of these paths is the control against tampering.
-- Keystone's skills come only from the central repository and are checked for drift. A team may keep its own hand-written skills in a tool's skill folder; `keystone check` fails on a folder that imitates a Keystone skill, but it does not read a team skill's content, so review team skills like code and do not install one from the internet.
+- Keystone's skills come only from the central repository and are checked for drift. A team may keep its own hand-written skills in a tool's skill folder; `keystone check` fails on a folder that imitates a Keystone skill, but it does not read a team skill's content. Every run names each team skill in a `Team skill:` note, so review team skills like code and do not install one from the internet.
 - Changes to the central repository need review by a code owner. With one maintainer today that is one approval; require two, one from the affected owner, as soon as a second maintainer is named.
 - The AI is told (CORE-019) not to edit these files, and the gate enforces it.
 - Skip flags cannot remove a rule with `overridable: false` or the drift, secret and approval stages. Every skip is recorded with its reason.

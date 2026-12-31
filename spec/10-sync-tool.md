@@ -275,7 +275,11 @@ Never skippable: rules with `overridable: false`, stage G1 (drift), stage G2 (se
 | `Cargo.toml` | `rust` |
 | none of these | `generic` |
 
-When markers sit in more than one top-level folder and the folders differ in stack, `init` proposes `stacks_by_path`; folders that all share one stack are listed once, at the root.
+A folder is given every stack its build files show, so a root with `go.mod` and a React `package.json` is `go` and `react`. One build file counts for one stack only: a Kotlin build is not also Java, a React project is not also Node, and a Hardhat or Truffle project's `package.json` does not make it Node. A `requirements*.txt` file counts only when the folder also holds Python source, because documentation tools and scripts use one in projects written in other languages.
+
+When markers sit in more than one folder and the folders differ in stack, `init` proposes `stacks_by_path`; folders that all share one stack are listed once, at the root. A top-level folder with no build file of its own is looked into one level further, and each of its subfolders with a build file is listed.
+
+`init` sets `scm` from the host of the `origin` remote and `ci` from what the repository already has (a `Jenkinsfile`, or workflows under `.github/workflows`), and falls back to the organisation defaults when it finds neither.
 
 `init` and `audit` also name code that no stack pack checks, such as `.swift` or `.cs` files, with a count per file type. That code gets the generic rules and the index only.
 
