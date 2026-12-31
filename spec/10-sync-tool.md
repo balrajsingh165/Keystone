@@ -65,7 +65,7 @@ options:
 skip:                             # every entry is optional; see section 10.13
   reason: ""                      # required when anything below is set
   rule_groups: []                 # standard | docstrings | readability | performance
-  features: []                    # index | examples | skills | pr_template | semgrep | pipeline
+  features: []                    # index | examples | skills | pr_template | semgrep | pipeline | linters
   gate_stages: []                 # any of G3-G11, G13; G1, G2 and G12 cannot be skipped
 
 index:                            # optional, section 10.12
@@ -253,6 +253,7 @@ Every feature can be switched off per repository, in `keystone.yaml` or with `--
 | `pr_template` | The PR template |
 | `semgrep` | The copied Semgrep rules (stage G4 then has nothing to run) |
 | `pipeline` | The generated gate pipeline file |
+| `linters` | The linter settings copied to `.keystone/gate/linters/` |
 | `G3`–`G11`, `G13` | That gate stage |
 
 The repository-level settings `tools: []`, `scm: none` and `ci: none` switch off the AI-tool files, the SCM files and the pipeline. `gate_mode: off` switches off every gate stage that may be skipped: G1 still runs as a warning, and G2 and G12 still block.
