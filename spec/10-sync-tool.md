@@ -21,7 +21,7 @@ The `keystone` CLI turns the central repository into the right files in each tea
 ### 10.3 `keystone.yaml` (in each team repository)
 
 ```yaml
-keystone_version: "0.4"          # major.minor; patch releases apply automatically
+keystone_version: "0.6"          # major.minor; patch releases apply automatically
 stacks: [java]                    # any of: java, react, python, go, node, rust, kotlin, solidity, generic
 tools: [copilot, claude-code]     # any of: copilot, claude-code, cursor, codex; [] for AGENTS.md only
 scm: github                       # github | gitlab | bitbucket | azure-repos | none
