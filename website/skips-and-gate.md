@@ -33,6 +33,7 @@ keystone sync --skip standard --skip G9 --reason "Spike branch, not for merge"
 | | `examples`, `skills`, `pr_template` | Those files |
 | | `semgrep` | `.keystone/gate/semgrep/` (G4 has nothing to run) |
 | | `pipeline` | The gate pipeline, gate scripts and allow-list |
+| | `linters` | The linter settings in `.keystone/gate/linters/` |
 | Gate stage | `G3`–`G11`, `G13` | That stage |
 
 The `base` group cannot be skipped. Every skip without a reason fails with `Config error: skip/reason: every skip needs a reason`. Active skips are printed on the last line of every `sync` and `check`.

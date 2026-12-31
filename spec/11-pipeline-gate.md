@@ -41,6 +41,8 @@ Every blocking failure prints four things, so the developer or the AI can act wi
 
 These are starting points. Each will produce false positives until tuned, which is what observe mode is for.
 
+`keystone sync` copies the files for a repository's stacks to `.keystone/gate/linters/<tool>/` (for example `ruff/` for Python, `golangci/` for Go, `eslint/` for Node and React). They are generated files: point your linter at the copy or carry its settings into your own file, and change the rules through a rule proposal. Keystone does not touch the linter settings your team already has. Skip the copies with `linters` and a reason.
+
 **Semgrep — `gate/semgrep/core-004-no-pii-in-logs.yaml`**
 
 ```yaml
