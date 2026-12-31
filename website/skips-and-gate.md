@@ -48,14 +48,14 @@ G1 (drift), G2 (secrets), G12 (human approval), and every rule marked locked:
 | Stage | Checks | Stage | Checks |
 |---|---|---|---|
 | G1 | `keystone check` (drift) | G8 | New dependencies, vulnerabilities |
-| G2 | Secrets (gitleaks) | G9 | API contract changes |
+| G2 | Secrets (`keystone scan`, and gitleaks when installed) | G9 | API contract changes |
 | G3 | `commands.lint` | G10 | PR hygiene (size, description) |
 | G4 | Semgrep pattern rules | G11 | AI reviewer (advisory, never blocks) |
 | G5 | Architecture tests | G12 | Human approval in your SCM |
 | G6 | `commands.test`, coverage | G13 | `keystone audit` (docstrings, comments) |
 | G7 | Duplication | | |
 
-Checks apply to new and changed code only.
+The pattern, duplication, docstring, contract and dependency-list checks apply to new and changed code only; lint, tests, architecture and the vulnerability check run on the whole repository.
 
 ## Gate modes
 

@@ -17,7 +17,7 @@ Every team uses AI to write code, and no team controls what the AI writes.
 | When something breaks, nobody knows where to look | Errors are swallowed, logs are inconsistent, changes are large and unexplained |
 | No standard can be enforced | Standards live in people's heads, not in files or checks |
 
-This is an industry-wide pattern, not a local failing. GitClear's 2026 Maintainability Gap report, covering 623 million code changes from 2023 to 2026, reported block duplication up 81% on 2023 and a 47% rise in code that catches errors without evaluating the cause. Use these figures in the pitch, with the source named.
+This is an industry-wide pattern, not a local failing. A published 2026 study of 623 million code changes from 2023 to 2026 reported block duplication up 81% on 2023 and a 47% rise in code that catches errors without evaluating the cause. Check these figures against the study before using them in a pitch.
 
 ### 2.2 Goals
 
@@ -34,7 +34,7 @@ This is an industry-wide pattern, not a local failing. GitClear's 2026 Maintaina
 
 - Choosing or replacing the AI coding tools. The platform works with whatever is approved.
 - Measuring individual developers. Metrics are per repository and per team.
-- Fixing legacy code. Checks apply to new and changed code only.
+- Fixing legacy code. The pattern, duplication, docstring, contract and dependency-list checks apply to new and changed code only; lint, tests and the vulnerability check cover the whole repository.
 - Replacing human review. A human approves every merge.
 - Tracking "percentage of code written by AI". It says nothing about quality.
 

@@ -1,7 +1,7 @@
 # CLI reference
 
 ```text
-keystone [--source PATH] [--repo PATH] [--skip NAME] [--reason TEXT] <command> [options]
+keystone [--source PATH] [--repo PATH] [--settings DIR] [--skip NAME] [--reason TEXT] <command> [options]
 ```
 
 ## Commands
@@ -31,10 +31,11 @@ keystone [--source PATH] [--repo PATH] [--skip NAME] [--reason TEXT] <command> [
 |---|---|
 | `--source PATH` | Central Keystone content to use. Default: `KEYSTONE_SOURCE`, then the checkout the CLI runs from, then the copy bundled in the wheel |
 | `--repo PATH` | Team repository root. Default: current folder |
+| `--settings DIR` | Folder holding a trusted `keystone.yaml` and `.keystone`, such as a copy from the base commit. `audit` reads its skips, settings and baseline from it and `scan` its baseline, so a change under review cannot alter them |
 | `--skip NAME` | Switch off a rule group, feature or gate stage for this run. Repeatable |
 | `--reason TEXT` | Why. Required whenever something is skipped |
 
-`--source` and `--repo` go before the command. `--skip` and `--reason` may go before or after it.
+`--source`, `--repo` and `--settings` go before the command. `--skip` and `--reason` may go before or after it.
 
 ## Exit codes
 
