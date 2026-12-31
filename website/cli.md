@@ -13,7 +13,7 @@ keystone [--source PATH] [--repo PATH] [--settings DIR] [--skip NAME] [--reason 
 | `check` | Fail if a generated file is missing, stale or hand-edited (gate G1) | |
 | `index` | Write `.keystone/index.md` from docstrings and public signatures | |
 | `audit` | Fail on missing docstrings or on comments (gate G13) | `--base REF` (changed files only), `--all` (default), `--update-baseline` (accept today's findings) |
-| `scan` | Offline security scan of code, secrets and dependencies, with PDF, HTML, SARIF and JSON reports. See [Security scan](security-scan.md) | `--format pdf,html,sarif,json`, `--out DIR`, `--fail-on high`, `--checks code,secret,dependency`, `--exclude GLOB`, `--db FILE`, `--update-baseline` |
+| `scan` | Offline security scan of code, secrets and dependencies, with PDF, HTML, SARIF and JSON reports. See [Security scan](security-scan.md) | `--format pdf,html,sarif,json`, `--out DIR`, `--fail-on high`, `--checks code,secret,dependency`, `--exclude GLOB`, `--db FILE`, `--changed-since REF`, `--import-sarif FILE`, `--update-baseline` |
 | `vulndb` | Show, import or update the local vulnerability database | `status`, `import FILE...`, `update --ecosystems npm,PyPI` |
 | `lint` | Validate the central repository: rules, skills, examples, sizes, secrets | |
 | `build` | Render every stack and tool combination for inspection | `--out DIR` (default `dist`) |

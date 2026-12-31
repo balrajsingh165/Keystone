@@ -88,7 +88,18 @@ This writes `.keystone/scan-baseline.json`. Commit it. Later scans report only n
 | `--exclude` | | Glob of paths to skip, repeatable, for example `--exclude "tests/fixtures/*"` |
 | `--db` | `~/.keystone/vulndb.sqlite` | Vulnerability database file |
 | `--changed-since REF` | | Scan only the files changed since a git ref, and check each commit after it for secrets a later commit removed. The report says Incomplete, because the rest of the repository was not read |
+| `--import-sarif FILE` | | Add the findings in a SARIF file written by another tool. Repeatable |
 | `--update-baseline` | | Accept every current finding |
+
+## Findings from other tools
+
+Keystone's own rules are a first screen. When your team also runs a deeper analyser, a secret scanner or a dependency scanner, write its results as SARIF and hand the file to the scan:
+
+```bash
+keystone scan --import-sarif analyser.sarif --import-sarif secrets.sarif
+```
+
+Those findings appear in the same PDF, HTML, SARIF and JSON reports, under the other tool's name and rule ID. Lines shown from your code are masked like every other line, the baseline and `--fail-on` apply to them, and results the other tool marked as suppressed are left out. Keystone only reads the file: it starts no tool and sends nothing anywhere. A file that cannot be read makes the result Incomplete.
 
 ## Coverage and limits
 
