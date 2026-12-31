@@ -21,7 +21,8 @@ const (
 	ErrInvalidPage fault.Const = "payment: customerRef is empty or page size is out of range"
 	queryTimeout               = 3 * time.Second
 	statementQuery             = `SELECT payment_ref, amount_minor, currency, created_at FROM payments
-WHERE customer_ref = $1 AND created_at < $2 ORDER BY created_at DESC LIMIT $3`
+WHERE customer_ref = $1 AND (created_at, payment_ref) < ($2, $3)
+ORDER BY created_at DESC, payment_ref DESC LIMIT $4`
 )
 
 // Payment is one statement line; the amount is the shared money type, never a float.
@@ -39,15 +40,15 @@ func NewRepository(database *sql.DB) *Repository {
 	return &Repository{database: database}
 }
 
-// StatementPage returns up to size payments older than before, newest first; pass the last
-// CreatedAt back as before to read the next page.
-func (repository *Repository) StatementPage(ctx context.Context, customerRef string, before time.Time, size int) ([]Payment, error) {
+// StatementPage returns up to size payments older than the cursor, newest first. Pass the last row's
+// CreatedAt and PaymentRef back; the reference keeps payments made at the same instant from being skipped.
+func (repository *Repository) StatementPage(ctx context.Context, customerRef string, before time.Time, beforeRef string, size int) ([]Payment, error) {
 	if customerRef == "" || size < 1 || size > MaxPageSize {
 		return nil, ErrInvalidPage
 	}
 	queryCtx, cancel := context.WithTimeout(ctx, queryTimeout)
 	defer cancel()
-	rows, err := repository.database.QueryContext(queryCtx, statementQuery, customerRef, before, size)
+	rows, err := repository.database.QueryContext(queryCtx, statementQuery, customerRef, before, beforeRef, size)
 	if err != nil {
 		return nil, fmt.Errorf("query statement page: %w", err)
 	}

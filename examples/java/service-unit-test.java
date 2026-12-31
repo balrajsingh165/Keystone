@@ -41,7 +41,7 @@ class CustomerAddressControllerTest {
 
     private final MockMvc mockMvc;
 
-    @MockBean
+    @MockitoBean
     private CustomerAddressService service;
 
     @Autowired

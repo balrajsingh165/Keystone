@@ -12,9 +12,11 @@ use sqlx::PgPool;
 pub(crate) const MAX_PAGE_SIZE: i64 = 100;
 /// Deadline for one page query, on top of the pool's own statement timeout.
 const QUERY_TIMEOUT: Duration = Duration::from_secs(3);
-/// Keyset-paged statement query; `$1`, `$2` and `$3` are bound, never formatted in.
+/// Keyset-paged statement query; every `$n` is bound, never formatted in. The reference breaks
+/// ties, so payments created at the same instant are never skipped between pages.
 const STATEMENT_QUERY: &str = "SELECT payment_ref, amount, currency, created_at FROM payments \
-     WHERE customer_ref = $1 AND created_at < $2 ORDER BY created_at DESC LIMIT $3";
+     WHERE customer_ref = $1 AND (created_at, payment_ref) < ($2, $3) \
+     ORDER BY created_at DESC, payment_ref DESC LIMIT $4";
 
 /// One statement line; the amount is a decimal with its currency code, never a float.
 #[derive(Debug, sqlx::FromRow)]
@@ -47,12 +49,13 @@ impl PaymentRepository {
         Self { pool }
     }
 
-    /// Returns up to `page_size` payments older than `before`, newest first; pass the last
-    /// `created_at` back as `before` to read the next page.
+    /// Returns up to `page_size` payments older than the cursor, newest first; pass the last
+    /// row's `created_at` and `payment_ref` back to read the next page.
     pub(crate) async fn statement_page(
         &self,
         customer_ref: &str,
         before: DateTime<Utc>,
+        before_ref: &str,
         page_size: i64,
     ) -> Result<Vec<StatementLine>, RepositoryError> {
         if customer_ref.trim().is_empty() || !(1..=MAX_PAGE_SIZE).contains(&page_size) {
@@ -61,6 +64,7 @@ impl PaymentRepository {
         let query = sqlx::query_as::<_, StatementLine>(STATEMENT_QUERY)
             .bind(customer_ref)
             .bind(before)
+            .bind(before_ref)
             .bind(page_size)
             .fetch_all(&self.pool);
         let rows = tokio::time::timeout(QUERY_TIMEOUT, query)

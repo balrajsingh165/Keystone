@@ -3,6 +3,7 @@
 """Client for the KYC system: every call has a timeout and a small, fixed number of attempts."""
 
 from typing import Final, Literal
+from urllib.parse import quote
 
 import httpx
 from pydantic import BaseModel
@@ -12,7 +13,6 @@ from app.logging import get_logger
 from app.settings import settings
 
 log = get_logger(__name__)
-
 MAX_ATTEMPTS_LIMIT: Final = 3
 
 
@@ -52,10 +52,11 @@ class KycClient:
         """Return the KYC status, retrying only transport failures and only a few times."""
         if not customer_ref.strip():
             raise ValueError("customer_ref must not be empty")
+        path = f"/v1/kyc/{quote(customer_ref, safe='')}"
         last_error: httpx.TransportError | None = None
         for attempt in range(1, self._max_attempts + 1):
             try:
-                response = self._client.get(f"/v1/kyc/{customer_ref}", timeout=self._timeout)
+                response = self._client.get(path, timeout=self._timeout)
                 response.raise_for_status()
                 return KycStatus.model_validate(response.json())
             except httpx.TransportError as error:

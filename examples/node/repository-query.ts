@@ -10,11 +10,14 @@ export const MAX_PAGE_SIZE = 100;
 /** One statement line; the amount is a Money value with its currency, never a number. */
 export type StatementLine = Readonly<{ paymentRef: string; amount: Money; createdAt: Date }>;
 
+/** Where a page ended; the reference breaks ties between payments created at the same instant. */
+export type StatementCursor = Readonly<{ createdAt: Date; paymentRef: string }>;
+
 /** Asks for up to pageSize payments older than before; pass nextBefore back for the next page. */
-export type StatementPageRequest = Readonly<{ customerRef: string; before: Date; pageSize: number }>;
+export type StatementPageRequest = Readonly<{ customerRef: string; before: StatementCursor; pageSize: number }>;
 
 /** One page of lines plus the cursor for the next page, or null when this was the last one. */
-export type StatementPage = Readonly<{ lines: readonly StatementLine[]; nextBefore: Date | null }>;
+export type StatementPage = Readonly<{ lines: readonly StatementLine[]; nextBefore: StatementCursor | null }>;
 
 /** Raised before any query runs when a page request is out of range. */
 export class InvalidPageRequestError extends Error {
@@ -30,15 +33,20 @@ export class PaymentRepository {
   /** Receives the shared database handle, which sets the statement timeout for every query. */
   constructor(private readonly database: Database) {}
 
-  /** Returns one page newest first, keyset-paged on createdAt so deep pages stay cheap. */
+  /** Returns one page newest first, keyset-paged on createdAt then paymentRef, so no row is skipped. */
   async statementPage(request: StatementPageRequest): Promise<StatementPage> {
     assertValidRequest(request);
+    const { createdAt, paymentRef } = request.before;
     const rows = await this.database
       .selectFrom("payments")
       .select(["payment_ref", "amount_minor", "currency", "created_at"])
       .where("customer_ref", "=", request.customerRef)
-      .where("created_at", "<", request.before)
+      .where((eb) => eb.or([
+        eb("created_at", "<", createdAt),
+        eb.and([eb("created_at", "=", createdAt), eb("payment_ref", "<", paymentRef)]),
+      ]))
       .orderBy("created_at", "desc")
+      .orderBy("payment_ref", "desc")
       .limit(request.pageSize)
       .execute();
     const lines = rows.map((row) => ({
@@ -48,7 +56,8 @@ export class PaymentRepository {
     }));
     const last = lines.at(-1);
     const isFullPage = lines.length === request.pageSize;
-    return { lines, nextBefore: isFullPage && last !== undefined ? last.createdAt : null };
+    const next = last === undefined ? null : { createdAt: last.createdAt, paymentRef: last.paymentRef };
+    return { lines, nextBefore: isFullPage ? next : null };
   }
 }
 
