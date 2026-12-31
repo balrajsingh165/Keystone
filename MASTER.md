@@ -169,6 +169,7 @@ Fill these in before the first regeneration. `AI_TOOLS`, `SCM`, `CI` and the gat
 | `MAX_CORE_RULES` | 35 | Rule cap, section 5.6 |
 | `MAX_STACK_RULES` | 20 | Rule cap |
 | `MAX_REPO_SECTION_LINES` | 60 | Repo-specific text cap |
+| `MAX_FOLDER_FILE_LINES` | 30 | Cap on a hand-written nested `AGENTS.md`, section 5.3 |
 | `MAX_FUNCTION_LINES` | 40 | CORE-013 |
 | `MAX_COMPONENT_LINES` | 150 | REACT-007 |
 | `MAX_COMPLEXITY` | 10 | CORE-013 |
@@ -421,7 +422,7 @@ Every rule is one YAML entry. `tools/keystone lint` rejects a rule that breaks t
 | 1. Bank-wide core | `rules/core.yaml` | `MAX_CORE_RULES` rules | Platform lead, with InfoSec for security rules |
 | 2. Stack pack | `rules/<stack>.yaml` | `MAX_STACK_RULES` rules | Stack owner |
 | 3. Repository | `.keystone/repo.md` | `MAX_REPO_SECTION_LINES` lines | Product team |
-| 4. Folder | A nested `AGENTS.md` written by the product team | 30 lines | Product team |
+| 4. Folder | A nested `AGENTS.md` written by the product team | `MAX_FOLDER_FILE_LINES` lines | Product team |
 
 Precedence, most specific first: folder → repository → stack → core. AI tools apply the instruction file nearest the code being edited.
 
@@ -1534,6 +1535,7 @@ First line of every generated Markdown file:
 | Every hand-written instruction file carries its current link block (10.5 step 12) | `Not linked: <path>. Run keystone sync.` |
 | The pinned version is still supported (current minor or the one before) | `Keystone <v> is no longer supported. Merge the update PR.` |
 | `.keystone/repo.md` is within its cap | `repo.md is <n> lines; the cap is <cap>.` |
+| Each hand-written nested `AGENTS.md` is within `MAX_FOLDER_FILE_LINES` | `<file> is <n> lines; a folder file may have <cap>. Move the rest to .keystone/repo.md.` |
 | `.keystone/repo.md` and nested `AGENTS.md` files do not mention a non-overridable rule ID | `<file> refers to <ID>, which cannot be changed locally.` |
 | `.keystone/skills` holds only genuine Keystone skills; in a tool's skill folder the team's own hand-written skills are allowed, but none may use an approved Keystone name without being that skill | `Unapproved skill: <path>.` |
 | `.keystone/index.md` and its parts match the current source, unless `index` is skipped | `Stale index. Run keystone index.` |
@@ -1577,9 +1579,10 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 | Version | Pinned rulebook version |
 | Behind by | Releases behind the latest |
 | Check | Result of the last `keystone check` on the default branch |
-| Gate mode | observe, warn or block |
+| Gate mode | observe, warn, block or off, from the repository's `keystone.yaml`, with per-stage overrides |
 | Open waivers | Count, and the oldest expiry |
 | Disabled rules | Count |
+| Skips | What the `skip` block switches off (rule groups, features, gate stages) and its reason, or none |
 
 ### 10.11 Tests the CLI must pass
 
@@ -1655,6 +1658,8 @@ When markers sit in more than one top-level folder and the folders differ in sta
 
 `init` and `audit` also name code that no stack pack checks, such as `.sol` or `.kt` files, with a count per file type. That code gets the generic rules and the index only.
 
+For a single-project repository `init` fills `commands` from the project's own files (Maven or Gradle wrapper, `package.json` scripts and lockfile, or the stack's standard tools), and `.keystone/repo.md` lists the entry points, shared folders and generated folders it finds. Whatever it cannot work out stays a placeholder such as `<team>`. `keystone check` and `sync` print a `Placeholder:` warning for each `keystone.yaml` value still in angle brackets and each `repo.md` section that still holds template text; the warnings do not fail the check.
+
 ### 10.15 Security scan
 
 `keystone scan` finds security problems in a repository and writes reports that say, for each one, where it is, why it matters and how to fix it. It runs entirely on the machine it is started on: no code, dependency list or finding is sent anywhere.
@@ -1678,7 +1683,8 @@ Rules:
 5. `--update-baseline` accepts every current finding except secrets into `.keystone/scan-baseline.json`, by a fingerprint that survives line moves. Later scans report only new findings and give the accepted count. A secret is never accepted, even if a baseline file lists it: it must be removed and rotated (section 11.6).
 6. Secret values never appear in any report, console line or baseline, including lines shown from lockfiles and manifests: at most their first four characters and a quarter of the value, nothing for values under 8 characters, followed by `****`.
 7. Severity: for code and secrets it is set by the rule; for dependencies it comes from the advisory's CVSS v3 base score (9.0 critical, 7.0 high, 4.0 medium, below that low), or its published rating when there is no score. A known malicious package (an `MAL-` advisory) is always critical, and withdrawn advisories are not reported. A password-shaped value in a test file is rated medium; known key formats keep their rating everywhere. A code finding in a test file is rated one level lower than the rule's severity, but never below low.
-8. The overall rating is set by the most severe finding. With no findings it is Clean only when all three checks ran over every file and the baseline hid nothing; otherwise it is Incomplete or Accepted risk, and the report says why.
+8. PDF reports show text in any script: characters outside Western European are drawn with a TrueType font found on the machine (the files in `KEYSTONE_PDF_FONT`, then common system fonts), embedding only the glyphs used. Right-to-left text is put in reading order and Arabic letters are joined; Indic conjuncts are not formed. Nothing is downloaded.
+9. The overall rating is set by the most severe finding. With no findings it is Clean only when all three checks ran over every file and the baseline hid nothing; otherwise it is Incomplete or Accepted risk, and the report says why.
 
 ---
 
