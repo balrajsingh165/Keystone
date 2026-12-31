@@ -4,8 +4,8 @@
 
 use std::time::Duration;
 
-use serde::Deserialize;
 use crate::platform::http::{HttpClient, HttpError};
+use serde::Deserialize;
 
 /// Most attempts for one status check, so a slow KYC system can never cause an endless retry.
 const MAX_ATTEMPTS: u32 = 3;
