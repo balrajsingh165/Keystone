@@ -1,0 +1,23 @@
+keystone_version: '0.6'
+stacks:
+- python
+tools:
+- claude-code
+scm: github
+ci: github-actions
+gate_mode: block
+default_branch: gate-trial
+repo:
+  name: gate-trial
+  owner_team: platform
+  criticality: medium
+  critical_paths: []
+commands:
+  build: python -m compileall -q .
+  test: python -m pytest -q
+  lint: ruff check . && ruff format --check .
+overrides:
+  disabled_rules: []
+options:
+  copilot_legacy_instructions: false
+  cursor_rule_file: false
