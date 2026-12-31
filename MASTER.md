@@ -4,7 +4,7 @@
 
 | Field | Value |
 |---|---|
-| Version | 0.4.2 |
+| Version | 0.5.0 |
 | Status | Draft for pilot |
 | Owner | `{{PLATFORM_LEAD}}` |
 | Applies to | Every team at `{{ORG_NAME}}`: full packs for Java, React, Python, Go, Node.js, Rust, Kotlin and Solidity; a generic pack for any other language |
