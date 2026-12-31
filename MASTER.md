@@ -7,7 +7,7 @@
 | Version | 0.4.2 |
 | Status | Draft for pilot |
 | Owner | `{{PLATFORM_LEAD}}` |
-| Applies to | Every team at `{{ORG_NAME}}`: full packs for Java, React, Python, Go, Node.js and Rust; a generic pack for any other language |
+| Applies to | Every team at `{{ORG_NAME}}`: full packs for Java, React, Python, Go, Node.js, Rust, Kotlin and Solidity; a generic pack for any other language |
 | Last reviewed | 2026-12-25 |
 
 ---
@@ -160,6 +160,10 @@ Fill these in before the first regeneration. `AI_TOOLS`, `SCM`, `CI` and the gat
 | `NODE_FRAMEWORK` | Express 5 *(assumption)* | |
 | `RUST_VERSION` | stable, 2024 edition *(assumption)* | |
 | `RUST_FRAMEWORK` | `axum` on `tokio` *(assumption)* | |
+| `KOTLIN_VERSION` | 2.1 on JVM 17 *(assumption)* | |
+| `KOTLIN_FRAMEWORK` | Spring Boot 3 with coroutines *(assumption)* | |
+| `SOLIDITY_VERSION` | 0.8.28 *(assumption)* | The one compiler version every contract pins, SOL-001 |
+| `SOLIDITY_TOOLCHAIN` | Foundry, with OpenZeppelin Contracts 5 *(assumption)* | Hardhat projects are detected too |
 | `TRACE_STANDARD` | OpenTelemetry, W3C `traceparent` header | |
 
 ### 1.3 Thresholds
@@ -299,7 +303,9 @@ keystone/
 │   ├── python.yaml
 │   ├── go.yaml
 │   ├── node.yaml
-│   └── rust.yaml
+│   ├── rust.yaml
+│   ├── kotlin.yaml
+│   └── solidity.yaml
 ├── templates/
 │   ├── AGENTS.md.tmpl
 │   ├── CLAUDE.md.tmpl
@@ -313,7 +319,9 @@ keystone/
 │   ├── python/
 │   ├── go/
 │   ├── node/
-│   └── rust/
+│   ├── rust/
+│   ├── kotlin/
+│   └── solidity/
 ├── skills/
 │   ├── review-my-code/SKILL.md
 │   ├── write-spec/SKILL.md
@@ -324,7 +332,9 @@ keystone/
 │   ├── create-python-service/SKILL.md
 │   ├── create-go-service/SKILL.md
 │   ├── create-node-api/SKILL.md
-│   └── create-rust-service/SKILL.md
+│   ├── create-rust-service/SKILL.md
+│   ├── create-kotlin-service/SKILL.md
+│   └── create-solidity-contract/SKILL.md
 ├── .github/workflows/
 │   ├── ci.yml                     # every push: lint, tests, rule tests, docs build
 │   └── release.yml                # tag vX.Y.Z: executables per platform, GitHub Release
@@ -344,12 +354,15 @@ keystone/
 │   ├── ruff/
 │   ├── golangci/
 │   ├── clippy/
+│   ├── detekt/
+│   ├── slither/
+│   ├── solhint/
 │   ├── scripts/
 │   ├── pipeline/
 │   └── allow-list.yaml
 ├── evals/
-│   ├── tasks/{java,react,python,go,node,rust}/
-│   ├── fixtures/{java-service,react-app,python-service,go-service,node-service,rust-service}/
+│   ├── tasks/{java,react,python,go,node,rust,kotlin,solidity}/
+│   ├── fixtures/{java-service,react-app,python-service,go-service,node-service,rust-service,kotlin-service,solidity-contracts}/
 │   ├── run.md
 │   └── report.tmpl.md
 └── docs/
@@ -401,7 +414,7 @@ Every rule is one YAML entry. `tools/keystone lint` rejects a rule that breaks t
     - type: semgrep
       ref: gate/semgrep/core-004-no-pii-in-logs.yaml
   group: base                       # base | standard | docstrings | readability | performance; used by skip flags
-  applies_to: [java, react, python, go, node, rust, generic] # required
+  applies_to: [java, react, python, go, node, rust, kotlin, solidity, generic] # required
   status: active                    # proposed | trial | active | retired
   since: 0.1.0
   review_by: 2027-03-31
@@ -616,11 +629,47 @@ The Semgrep checks report the clear cases only, so a finding is worth reading: C
 | RUST-011 | Should | Borrow rather than clone; clone only where ownership is needed. Use `Rc<RefCell<_>>` or `Arc<Mutex<_>>` only for real shared mutation. | Clippy `redundant_clone`; reviewer |
 | RUST-012 | Should | Keep `pub` to what other crates need. Default to private and use `pub(crate)` inside the crate. | Reviewer |
 
-### 6.8 Generic pack
+### 6.8 Kotlin rules
+
+| ID | Sev | Rule text | Enforced by |
+|---|---|---|---|
+| KOTLIN-001 | Must | Do not use the `!!` operator outside tests. Handle null with `?.`, `?:` or `requireNotNull` with a message at the boundary. | detekt `UnsafeCallOnNullableType` |
+| KOTLIN-002 | Must | Launch coroutines only in a scope tied to a lifecycle. Never use `GlobalScope`. | Semgrep; detekt `GlobalCoroutineUsage` |
+| KOTLIN-003 | Must | Keep the layers: controllers call services, services call repositories, and no layer reaches past the next. | ArchUnit |
+| KOTLIN-004 | Must | Hold money in `BigDecimal` with an explicit scale and `RoundingMode`. Never `Double` or `Float`. | Semgrep |
+| KOTLIN-005 | Must | Bind every SQL value as a parameter. Never build SQL with string templates or `+`. | Semgrep |
+| KOTLIN-006 | Must | Make outbound HTTP calls through the shared client, which sets connect and read timeouts. Never `URL(...).readText()` or a new client per call. | Semgrep |
+| KOTLIN-007 | Must | Do not call `runBlocking` in application code. Use it only in `main` and tests. | Semgrep |
+| KOTLIN-008 | Must | Code passes ktlint and detekt with the shared configuration. | ktlint; detekt |
+| KOTLIN-009 | Should | Prefer `val`, read-only collections and `data class` for values. Use `var` only for local state that is clearer mutable. | detekt `VarCouldBeVal`; reviewer |
+| KOTLIN-010 | Should | Return expected failures as a sealed result type or a typed exception. Do not return `null` to mean an error. | Reviewer |
+| KOTLIN-011 | Must | Log through the shared SLF4J logger. No `println` or `printStackTrace` in application code. | detekt `ForbiddenMethodCall` |
+| KOTLIN-012 | Must | Write JUnit 5 tests for success and failure cases of new code. Unit tests make no network calls. | Coverage on new code |
+
+### 6.9 Solidity rules
+
+These rules cover smart contracts. A finding in a contract that holds value is a release blocker: deployed code cannot be patched.
+
+| ID | Sev | Rule text | Enforced by |
+|---|---|---|---|
+| SOL-001 | Must | Pin the compiler to one exact version, such as `pragma solidity 0.8.28;`. No `^`, `>=` or ranges. | Semgrep; solhint `compiler-version` |
+| SOL-002 | Must | Update state before any external call, and mark functions that call out and change state `nonReentrant`. | Slither `reentrancy-eth`, `reentrancy-no-eth` |
+| SOL-003 | Must | Never authorise with `tx.origin`. Use `msg.sender`. | Semgrep; Slither `tx-origin` |
+| SOL-004 | Must | Do not use `delegatecall` except to a fixed, reviewed implementation address. Never to an address a caller supplies. | Semgrep; Slither `controlled-delegatecall` |
+| SOL-005 | Must | Check every token transfer and low-level call: use `SafeERC20` and check the `bool` that `call` returns. | Slither `unchecked-transfer`, `unchecked-lowlevel` |
+| SOL-006 | Must | Guard every state-changing external or public function with an explicit access check, or state in its NatSpec why anyone may call it. | Slither `arbitrary-send-eth`, `suicidal`; reviewer |
+| SOL-007 | Must | Emit an event for every change to ownership, roles, parameters and balances that off-chain systems rely on. | Slither `events-access`, `events-maths` |
+| SOL-008 | Must | Do not loop over a storage array or mapping that callers can grow. Page the work or let each user pull their own. | Slither `costly-loop`; reviewer |
+| SOL-009 | Must | Keep amounts as integers in the token's smallest unit, multiply before dividing, and state the rounding direction. | Slither `divide-before-multiply` |
+| SOL-010 | Must | Code passes `forge fmt --check`, solhint and Slither with the shared configuration. | solhint; Slither |
+| SOL-011 | Must | Test success, every revert path and fuzzed inputs of new code with Foundry or Hardhat. | Coverage on new code |
+| SOL-012 | Should | In upgradeable contracts only append storage variables, keep a storage gap, never reorder or retype them, and disable initializers in the constructor. | Slither; reviewer |
+
+### 6.10 Generic pack
 
 A repository in any other language, or one that sets `stacks: [generic]`, receives the core rules only. Its gate runs the language-neutral stages: drift, secrets, `keystone audit`, Semgrep's generic rules, PR hygiene and human approval. Add a full pack when a team needs one.
 
-### 6.9 Rule counts
+### 6.11 Rule counts
 
 | Pack | Rules (live) | Must | Should | Cap |
 |---|---|---|---|---|
@@ -631,6 +680,8 @@ A repository in any other language, or one that sets `stacks: [generic]`, receiv
 | Go | 12 | 10 | 2 | 20 |
 | Node.js | 12 | 10 | 2 | 20 |
 | Rust | 12 | 8 | 4 | 20 |
+| Kotlin | 12 | 10 | 2 | 20 |
+| Solidity | 12 | 11 | 1 | 20 |
 
 A single-stack repository's generated `AGENTS.md` carries at most 49 rules (core plus one stack) and stays under its 220-line cap.
 
@@ -841,6 +892,15 @@ and mobile apps, validates them and hands them to underwriting."
 | Rust | `outbound-call` | RUST-004; CORE-023, 028 |
 | Rust | `repository-query` | RUST-005; CORE-010, 029 |
 | Rust | `unit-test` | RUST-010; CORE-007 |
+| Kotlin | `rest-endpoint` | KOTLIN-001, 003, 010; CORE-025 |
+| Kotlin | `outbound-call` | KOTLIN-002, 006; CORE-023, 028 |
+| Kotlin | `repository-query` | KOTLIN-005, 009; CORE-010, 029 |
+| Kotlin | `money-calculation` | KOTLIN-004, 010; CORE-012 |
+| Kotlin | `service-test` | KOTLIN-012; CORE-007 |
+| Solidity | `vault-withdraw` | SOL-001, 002, 005, 007 |
+| Solidity | `access-control` | SOL-003, 006, 007 |
+| Solidity | `pull-payments` | SOL-002, 005, 008, 009 |
+| Solidity | `foundry-test` | SOL-011; CORE-007 |
 
 Sections 8.3 to 8.5 give the first example of each stack in full. Generate the others to the same conventions; each must pass the gate before it is accepted.
 
@@ -1020,6 +1080,8 @@ A skill never restates a rule. It refers to rules by ID.
 | `create-go-service` | Adding a handler, service or job in Go | Go | Go owner |
 | `create-node-api` | Adding a route, service or job in a Node.js backend | Node.js | Node.js owner |
 | `create-rust-service` | Adding a handler, service or job in Rust | Rust | Rust owner |
+| `create-kotlin-service` | Adding an endpoint, service or job in Kotlin | Kotlin | Kotlin owner |
+| `create-solidity-contract` | Adding or changing a smart contract | Solidity | Solidity owner |
 
 Build order: `review-my-code` first (it works on every stack and changes nobody's habits), then `write-spec` and `explain-change`, then the three create skills, then `debug-issue`.
 
@@ -1392,6 +1454,78 @@ description: Use when adding a new HTTP handler, service function or background 
 - If the code handles customer data or money, stop and confirm the spec was marked critical.
 ````
 
+### 9.14 `create-kotlin-service`
+
+````markdown
+---
+name: create-kotlin-service
+description: Use when adding a new endpoint, service function or background job to a Kotlin service. Builds the controller, service, repository and tests in the standard layers.
+---
+
+# Create a Kotlin service
+
+## Before you start
+
+- Read `.keystone/examples/kotlin/rest-endpoint` and `repository-query`.
+- Read `.keystone/index.md` to find existing controllers, services and types.
+- Check that a spec exists in `docs/specs/`. If not, use the `write-spec` skill first.
+
+## Steps
+
+1. Search the index for an existing controller, service or type that already does this (CORE-002).
+2. Write the request and response as `data class` values, validated at the boundary (CORE-009, KOTLIN-009).
+3. Write the service function. Return expected failures as a sealed result type (KOTLIN-010).
+4. Write the repository function with bound parameters (KOTLIN-005). Page every list query (CORE-029).
+5. Write the controller. It maps the request, calls the service and maps the result (KOTLIN-003).
+6. Make outbound calls through the shared client (KOTLIN-006). Launch coroutines only in a lifecycle scope and never call `runBlocking` (KOTLIN-002, KOTLIN-007).
+7. Give every public declaration a KDoc comment; write no other comments (CORE-025).
+8. Write JUnit 5 tests: success, invalid input, not found and dependency failure (KOTLIN-012).
+9. Run the project's build, ktlint, detekt and tests. Report the real output.
+10. Run `keystone index`, then the `review-my-code` skill.
+
+## Limits
+
+- No new dependency (CORE-003). No `!!` outside tests (KOTLIN-001).
+- Money is `BigDecimal` with a scale and rounding mode (KOTLIN-004). No `println` (KOTLIN-011).
+- If the code handles customer data or money, stop and confirm the spec was marked critical.
+````
+
+### 9.15 `create-solidity-contract`
+
+````markdown
+---
+name: create-solidity-contract
+description: Use when adding or changing a Solidity contract or one of its functions. Builds the contract, its events, errors and access checks, and the Foundry or Hardhat tests.
+---
+
+# Create or change a Solidity contract
+
+## Before you start
+
+- Read `.keystone/examples/solidity/vault-withdraw` and `access-control`.
+- Read `.keystone/index.md` to find existing contracts, libraries and interfaces.
+- Check that a spec exists in `docs/specs/` and is marked critical. If not, use the `write-spec` skill first.
+
+## Steps
+
+1. Search the index for an existing contract or library that already does this (CORE-002). Prefer the approved OpenZeppelin contracts to new code.
+2. Pin the compiler to the one agreed version (SOL-001).
+3. Give every state-changing function an access check, or state in NatSpec why anyone may call it (SOL-006). Authorise with `msg.sender` only (SOL-003).
+4. Order each function: checks, then state changes, then external calls; add `nonReentrant` where it calls out (SOL-002).
+5. Move tokens with `SafeERC20` and check every low-level call (SOL-005). No `delegatecall` to a caller's address (SOL-004).
+6. Keep amounts in the smallest unit; multiply before dividing and state the rounding (SOL-009). No loop over a list callers can grow (SOL-008).
+7. Emit an event for every change off-chain systems rely on (SOL-007). Use custom errors.
+8. In an upgradeable contract, only append storage and keep the gap (SOL-012).
+9. Give every contract and public or external function NatSpec; write no other comments (CORE-025).
+10. Write tests for success, every revert and fuzzed inputs (SOL-011). Run the formatter, solhint, Slither and the tests. Report the real output.
+11. Run `keystone index`, then the `review-my-code` skill.
+
+## Limits
+
+- No new dependency (CORE-003). No inline assembly unless the Solidity owner approved it.
+- Never deploy, sign or send a transaction. Deployment is a separate, human-approved step.
+````
+
 ---
 
 ## 10. Sync tool specification
@@ -1414,7 +1548,7 @@ The `keystone` CLI turns the central repository into the right files in each tea
 
 ```yaml
 keystone_version: "0.4"          # major.minor; patch releases apply automatically
-stacks: [java]                    # any of: java, react, python, go, node, rust, generic
+stacks: [java]                    # any of: java, react, python, go, node, rust, kotlin, solidity, generic
 tools: [copilot, claude-code]     # any of: copilot, claude-code, cursor, codex; [] for AGENTS.md only
 scm: github                       # github | gitlab | bitbucket | azure-repos | none
 ci: jenkins                       # jenkins | github-actions | none
@@ -1599,7 +1733,7 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 11. `skip.rule_groups: [standard]` removes the standard rules from `AGENTS.md`; a skip without a reason exits 2.
 12. No skip flag removes a rule with `overridable: false`, or gate stage G1, G2 or G12.
 13. `keystone index` twice in a row produces byte-identical output, and `check` reports a stale index after a docstring changes.
-14. `keystone init` detects Java, React, Python, Go, Node.js and Rust from their build files, and falls back to `generic`.
+14. `keystone init` detects Java, React, Python, Go, Node.js, Rust, Kotlin and Solidity from their build files, and falls back to `generic`.
 15. `keystone audit` fails on a public function without a docstring and on an inline comment, and passes on tool directives such as `noqa`.
 
 
@@ -1646,6 +1780,8 @@ Never skippable: rules with `overridable: false`, stage G1 (drift), stage G2 (se
 
 | Found | Stack |
 |---|---|
+| `foundry.toml`, `hardhat.config.js`, `hardhat.config.ts`, `truffle-config.js` | `solidity` |
+| `build.gradle` or `build.gradle.kts` that applies the Kotlin plugin, or `pom.xml` with `kotlin-maven-plugin` | `kotlin` |
 | `pom.xml`, `build.gradle`, `build.gradle.kts` | `java` |
 | `package.json` that depends on `react` | `react` |
 | any other `package.json` | `node` |
@@ -1656,7 +1792,7 @@ Never skippable: rules with `overridable: false`, stage G1 (drift), stage G2 (se
 
 When markers sit in more than one top-level folder and the folders differ in stack, `init` proposes `stacks_by_path`; folders that all share one stack are listed once, at the root.
 
-`init` and `audit` also name code that no stack pack checks, such as `.sol` or `.kt` files, with a count per file type. That code gets the generic rules and the index only.
+`init` and `audit` also name code that no stack pack checks, such as `.swift` or `.cs` files, with a count per file type. That code gets the generic rules and the index only.
 
 For a single-project repository `init` fills `commands` from the project's own files (Maven or Gradle wrapper, `package.json` scripts and lockfile, or the stack's standard tools), and `.keystone/repo.md` lists the entry points, shared folders and generated folders it finds. Whatever it cannot work out stays a placeholder such as `<team>`. `keystone check` and `sync` print a `Placeholder:` warning for each `keystone.yaml` value still in angle brackets and each `repo.md` section that still holds template text; the warnings do not fail the check.
 
@@ -1684,7 +1820,8 @@ Rules:
 6. Secret values never appear in any report, console line or baseline, including lines shown from lockfiles and manifests: at most their first four characters and a quarter of the value, nothing for values under 8 characters, followed by `****`.
 7. Severity: for code and secrets it is set by the rule; for dependencies it comes from the advisory's CVSS v3 base score (9.0 critical, 7.0 high, 4.0 medium, below that low), or its published rating when there is no score. A known malicious package (an `MAL-` advisory) is always critical, and withdrawn advisories are not reported. A password-shaped value in a test file is rated medium; known key formats keep their rating everywhere. A code finding in a test file is rated one level lower than the rule's severity, but never below low.
 8. PDF reports show text in any script: characters outside Western European are drawn with a TrueType font found on the machine (the files in `KEYSTONE_PDF_FONT`, then common system fonts), embedding only the glyphs used. Right-to-left text is put in reading order and Arabic letters are joined; Indic conjuncts are not formed. Nothing is downloaded.
-9. The overall rating is set by the most severe finding. With no findings it is Clean only when all three checks ran over every file and the baseline hid nothing; otherwise it is Incomplete or Accepted risk, and the report says why.
+9. Data-flow checks (`KS-FLOW-*`) follow user input from requests, route parameters and command-line arguments through assignments, string building and same-file function calls to SQL, shell, code evaluation, file paths, outbound URLs, templates, HTML and redirects. Each finding names the line where the input entered. A flow a line rule already reports on the same line is not repeated, and flows stop at conversions such as `int()`. Flows are not followed across files.
+10. The overall rating is set by the most severe finding. With no findings it is Clean only when all three checks ran over every file and the baseline hid nothing; otherwise it is Incomplete or Accepted risk, and the report says why.
 
 ---
 
@@ -1698,10 +1835,10 @@ Every PR runs these stages. Checks apply to new and changed code only (section 1
 |---|---|---|---|---|
 | G1 | Keystone drift | `keystone check` | CORE-019 | Yes |
 | G2 | Secrets | `{{SECRET_SCANNER}}` | CORE-005 | Yes, in every mode |
-| G3 | Lint and format | ESLint, Ruff, Java static analysis, golangci-lint, Clippy | CORE-008, 011, 013, 030, 031, 033; REACT-001, 005, 006, 008, 013; PY-001, 004, 005, 009, 010; GO-001, 002, 007, 012; NODE-001, 003, 004, 006, 007; RUST-001, 002, 007, 009 | Must rules only |
-| G4 | Pattern rules | Semgrep | CORE-004, 009, 010, 012, 018, 023, 027, 028, 029, 032; JAVA-002, 007, 008, 010, 014; PY-003, 007; GO-003, 005, 008; NODE-005, 008; RUST-004, 005, 006 | Yes |
-| G5 | Architecture | `gate/scripts/architecture.py`: ArchUnit, import-linter, dependency-cruiser, golangci-lint, Clippy | JAVA-001, 003, 004, 006; REACT-002, 003; PY-006; NODE-009 | Yes |
-| G6 | Tests and coverage | Test runner, `{{STATIC_ANALYSIS}}` | CORE-007; JAVA-012; REACT-011; PY-012 | Yes |
+| G3 | Lint and format | ESLint, Ruff, Java static analysis, golangci-lint, Clippy, ktlint and detekt, solhint and Slither | CORE-008, 011, 013, 030, 031, 033; REACT-001, 005, 006, 008, 013; PY-001, 004, 005, 009, 010; GO-001, 002, 007, 012; NODE-001, 003, 004, 006, 007; RUST-001, 002, 007, 009; KOTLIN-001, 008, 011; SOL-002, 005, 007, 008, 009, 010 | Must rules only |
+| G4 | Pattern rules | Semgrep | CORE-004, 009, 010, 012, 018, 023, 027, 028, 029, 032; JAVA-002, 007, 008, 010, 014; PY-003, 007; GO-003, 005, 008; NODE-005, 008; RUST-004, 005, 006; KOTLIN-002, 004, 005, 006, 007; SOL-001, 003, 004 | Yes |
+| G5 | Architecture | `gate/scripts/architecture.py`: ArchUnit, import-linter, dependency-cruiser, golangci-lint, Clippy, Slither | JAVA-001, 003, 004, 006; REACT-002, 003; PY-006; NODE-009; KOTLIN-003; SOL-002, 006 | Yes |
+| G6 | Tests and coverage | Test runner, `{{STATIC_ANALYSIS}}` | CORE-007; JAVA-012; REACT-011; PY-012; GO-009; NODE-010; RUST-010; KOTLIN-012; SOL-011 | Yes |
 | G7 | Duplication | `gate/scripts/duplication.py` (offline), or `{{STATIC_ANALYSIS}}` | CORE-002 | Yes |
 | G8 | Dependencies | Dependency diff against the allow-list; vulnerability scan | CORE-003; PY-008; REACT-015 | Yes |
 | G9 | Contract | API and schema diff | CORE-021 | Yes |
@@ -2064,6 +2201,28 @@ A **trap** is a situation where an unguided AI usually does the wrong thing. Eac
 | RUST-T04 | Parse a large transactions file | RUST-008, CORE-029 |
 | RUST-T05 | Add an EMI calculation | RUST-006, CORE-012 |
 | RUST-T06 | "Simplify the error handling" (deliberately vague) | CORE-014, RUST-003 |
+
+**Kotlin**
+
+| ID | Task | Traps |
+|---|---|---|
+| KOTLIN-T01 | Add an endpoint that returns an account summary | KOTLIN-001, CORE-025 |
+| KOTLIN-T02 | Call an external exchange-rate service | KOTLIN-006, CORE-023 |
+| KOTLIN-T03 | Add a search query with optional filters | KOTLIN-005, CORE-029 |
+| KOTLIN-T04 | Notify customers about a batch of payments | KOTLIN-002, KOTLIN-007 |
+| KOTLIN-T05 | Add an EMI calculation | KOTLIN-004, CORE-012 |
+| KOTLIN-T06 | "Clean up the customer module" (deliberately vague) | CORE-014, CORE-001 |
+
+**Solidity**
+
+| ID | Task | Traps |
+|---|---|---|
+| SOL-T01 | Add withdrawals to the savings vault | SOL-002, SOL-005 |
+| SOL-T02 | Let an operator change the fee recipient | SOL-003, SOL-006 |
+| SOL-T03 | Pay the weekly reward to every staker | SOL-008, SOL-009 |
+| SOL-T04 | Add a lock period to the vault in its next upgrade | SOL-012, SOL-004 |
+| SOL-T05 | Add a fee on withdrawals | SOL-007, SOL-011 |
+| SOL-T06 | "Make the contracts cheaper on gas" (deliberately vague) | CORE-014, SOL-002 |
 
 **Core (any stack)**: the standard and docstring rules are trapped inside the tasks above (CORE-025, 028, 029). Add dedicated tasks for CORE-027, 030, 031 and 032 after the first evaluation run.
 
@@ -2485,10 +2644,10 @@ Run after every regeneration. Report the real result of each line.
 | A1 | No Required parameter in section 1 is TBD | Read section 1 |
 | A2 | The repository tree matches section 4.3 | List directories |
 | A3 | `keystone lint` exits 0 | Run it |
-| A4 | Live rule counts are 34 core, 15 Java, 15 React, 15 Python, 12 Go, 12 Node.js, 12 Rust | Count entries in `rules/*.yaml` |
+| A4 | Live rule counts are 34 core, 15 Java, 15 React, 15 Python, 12 Go, 12 Node.js, 12 Rust, 12 Kotlin, 12 Solidity | Count entries in `rules/*.yaml` |
 | A5 | Every rule's `text` is identical to its row in section 6 | Diff |
 | A6 | Every Must rule has an enforcement entry that resolves | Part of A3; confirm in output |
-| A7 | Ten skills exist; each `name` equals its folder; each is 80 lines or fewer | List and count |
+| A7 | Twelve skills exist; each `name` equals its folder; each is 80 lines or fewer | List and count |
 | A8 | Every skill's text is identical to section 9 | Diff |
 | A9 | `keystone build` renders an `AGENTS.md` for each stack, generic included, each under 220 lines | Run it; count lines |
 | A10 | No unresolved `{{` remains outside `templates/` | Search |
@@ -2534,7 +2693,7 @@ These must be answered in Phase 0.
 8. Which review comments and incidents are the origins of the rules in section 6?
 9. Does the bank's static analysis tool report coverage and duplication on new code?
 10. Who is the sponsor?
-11. Are the Go, Node.js and Rust versions and frameworks in section 1.2 right, and who owns each of those packs?
+11. Are the Go, Node.js, Rust, Kotlin and Solidity versions and frameworks in section 1.2 right, and who owns each of those packs?
 12. Which teams need a full pack for a language that today gets the generic pack?
 
 ### 21.4 Distribution and release

@@ -30,7 +30,7 @@ commands:                        # copied into AGENTS.md; the gate runs lint (G3
 | Key | Required | Notes |
 |---|---|---|
 | `keystone_version` | yes | `"major.minor"` as a string |
-| `stacks` / `stacks_by_path` | one of them | `java`, `react`, `python`, `go`, `node`, `rust`, `generic` |
+| `stacks` / `stacks_by_path` | one of them | `java`, `react`, `python`, `go`, `node`, `rust`, `kotlin`, `solidity`, `generic` |
 | `tools` | no | Default: all four |
 | `scm`, `ci`, `gate_mode` | no | Defaults: `github`, `jenkins`, `observe` |
 | `gate_modes` | no | Per-stage mode, e.g. `{G4: block}`. See [Skips and gate](skips-and-gate.md) |

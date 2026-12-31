@@ -8,9 +8,11 @@ finding are masked for secrets first, so a code finding never leaks a credential
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import PurePosixPath
 
 from keystone.codemap import is_test_path
+from keystone.scan_flow import scan_flows
 from keystone.scan_model import SEVERITIES, Finding, snippet
 from keystone.scan_rules import CODE_RULES, CodeRule
 from keystone.scan_secrets import mask_secrets
@@ -94,7 +96,8 @@ def scan_code(path: str, text: str) -> list[Finding]:
 
     ``path`` is the repository-relative posix path and decides the language. Lines that are only
     comments, and lines longer than MAX_LINE_LENGTH such as minified bundles, are skipped. Each
-    rule is reported at most once per line; files in other languages return no findings.
+    rule is reported at most once per line; files in other languages return no findings. The
+    data-flow checks in ``scan_flow`` then add user input that reaches a sink across lines.
     """
     language = language_of_path(path)
     if language is None:
@@ -108,8 +111,12 @@ def scan_code(path: str, text: str) -> list[Finding]:
         for rule in rules
         if _matches(rule, line)
     ]
-    if not hits:
-        return []
-    masked = mask_secrets(lines)
+    masked = mask_secrets(lines) if hits else []
     findings = [_finding(path, rule, number, masked) for number, rule in hits]
-    return sorted(findings, key=lambda finding: (finding.line, finding.rule_id))
+    flows = scan_flows(path, text, language, findings)
+    if is_test_path(path):
+        flows = [
+            replace(f, severity=severity_in_tests(f.severity), why=f.why + TEST_FILE_NOTE)
+            for f in flows
+        ]
+    return sorted([*findings, *flows], key=lambda finding: (finding.line, finding.rule_id))
