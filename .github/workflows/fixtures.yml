@@ -42,8 +42,8 @@ jobs:
           go mod tidy
           go build ./...
           go vet ./...
-      - name: Show go.sum to commit
-        run: git diff --stat -- go.mod go.sum; cat go.sum
+      - name: Fail when go.mod or go.sum is not tidy
+        run: git diff --exit-code -- go.mod go.sum || { cat go.mod; exit 1; }
 
   kotlin:
     runs-on: ubuntu-latest
