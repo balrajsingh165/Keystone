@@ -13,3 +13,4 @@ Work out what an order costs, in whole paise so no rounding is lost.
 
 - `class Line` — One line of an order: a unit price in paise and how many units.
 - `def order_total(lines: list[Line], tax_percent: int) -> int` — Return the order total in paise, tax included.
+- `def discounted_total(lines: list[Line], tax_percent: int, discount_percent: int) -> int` — Return the order total in paise after a percentage discount, tax included.

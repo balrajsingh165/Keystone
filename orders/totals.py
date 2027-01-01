@@ -32,3 +32,15 @@ def order_total(lines: list[Line], tax_percent: int) -> int:
             raise ValueError("price and quantity cannot be negative")
         subtotal += line.unit_price_paise * line.quantity
     return subtotal + subtotal * tax_percent // PERCENT
+
+
+def discounted_total(lines: list[Line], tax_percent: int, discount_percent: int) -> int:
+    """Return the order total in paise after a percentage discount, tax included.
+
+    The discount is taken off the taxed total and rounded down to a whole paise. Raises
+    ValueError when the discount is outside 0 to 100, or for the reasons order_total gives.
+    """
+    if not 0 <= discount_percent <= PERCENT:
+        raise ValueError("discount_percent must be between 0 and 100")
+    total = order_total(lines, tax_percent)
+    return total - total * discount_percent // PERCENT
