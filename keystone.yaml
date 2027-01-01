@@ -5,7 +5,7 @@ tools:
 - claude-code
 scm: github
 ci: github-actions
-gate_mode: warn
+gate_mode: block
 default_branch: gate-trial
 repo:
   name: gate-trial
@@ -14,8 +14,9 @@ repo:
   critical_paths: []
 commands:
   build: python -m compileall -q .
-  test: python -m pip install -q pytest && python -m pytest -q
-  lint: python -m pip install -q ruff && ruff check . && ruff format --check .
+  test: python -m pytest -q
+  lint: ruff check . && ruff format --check .
+  setup: python -m pip install ruff pytest import-linter
 overrides:
   disabled_rules: []
 options:
