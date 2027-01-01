@@ -22,3 +22,5 @@ overrides:
 options:
   copilot_legacy_instructions: false
   cursor_rule_file: false
+index:
+  committed: false
