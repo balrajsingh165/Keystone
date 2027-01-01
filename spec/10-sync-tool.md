@@ -137,6 +137,7 @@ First line of every generated Markdown file:
 ```
 
 - The hash is SHA-256 of the file content after the header line, with line endings normalised to LF.
+- The docstring index is rebuilt from the repository's code, so its header reads `source: this repository's code · hash: none`. A content hash on the first line would change with every code change and make any two branches conflict there. `.keystone/.gitattributes` sets `merge=union` on the index and its parts, and `keystone check` accepts an index that holds the right entries under the right headings in any order.
 - For file types where an HTML comment is invalid, use that type's comment syntax with the same text.
 - For Python files, append `  # noqa: E501` to the header line so the line-length check does not flag it.
 - For `SKILL.md`, the header goes on the first line after the closing `---` of the frontmatter, because frontmatter must start the file.
