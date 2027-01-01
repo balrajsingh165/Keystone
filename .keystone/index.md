@@ -7,6 +7,12 @@ Read this before opening source files. Each entry is a public unit with its docs
 
 Order totals for the gate trial project.
 
+## orders/delivery.py
+
+Work out delivery charges, in whole paise.
+
+- `def delivery_charge(distance_km: int) -> int` — Return the delivery charge in paise for a distance in kilometres.
+
 ## orders/totals.py
 
 Work out what an order costs, in whole paise so no rounding is lost.
