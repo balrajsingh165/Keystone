@@ -7,6 +7,12 @@ Read this before opening source files. Each entry is a public unit with its docs
 
 Order totals for the gate trial project.
 
+## orders/refunds.py
+
+Work out what a refund returns, in whole paise.
+
+- `def refund_amount(paid_paise: int, refund_percent: int) -> int` — Return the refund in paise for a percentage of what was paid, rounded down.
+
 ## orders/totals.py
 
 Work out what an order costs, in whole paise so no rounding is lost.
