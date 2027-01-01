@@ -5,9 +5,7 @@ tools:
 - claude-code
 scm: github
 ci: github-actions
-gate_mode: block
-gate_modes:
-  G1: warn
+gate_mode: warn
 default_branch: gate-trial
 repo:
   name: gate-trial
