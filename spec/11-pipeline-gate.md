@@ -249,7 +249,9 @@ mode: observe        # observe | warn | block
 
 Each check moves through the modes on its own. A noisy check stays in warn while the others block.
 
-In GitHub Actions every stage's result goes to the run summary; stages in warn or block mode that fail are also listed in one PR comment, which later runs update (`gate/scripts/gate_report.py`). In Jenkins a failed observe stage stays green with the finding in the log, and a failed warn stage marks the build unstable.
+Every stage runs even when an earlier one fails, so one run shows everything there is to fix. In GitHub Actions every stage's result goes to the run summary; stages in warn or block mode that fail are also listed in one PR comment, which later runs update (`gate/scripts/gate_report.py`). The comment says what to do about each failed stage, names the stages that did not run and links to the run log. In Jenkins a failed observe stage stays green with the finding in the log, a failed warn stage marks the build unstable, and a failed block stage fails the build after the remaining stages have run.
+
+Lint (G3), the architecture tests (G5) and the tests (G6) run on a fresh machine. The optional `commands.setup` is run before them to install what they need. The GitHub Actions gate was run end to end on real pull requests for release 0.6.1; the Jenkins pipeline is covered by the test suite only.
 
 ### 11.6 Waivers
 

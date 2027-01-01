@@ -58,6 +58,14 @@ G1 (drift), G2 (secrets), G12 (human approval), and every rule marked locked:
 
 The pattern, duplication, docstring, contract and dependency-list checks apply to new and changed code only; lint, tests, architecture and the vulnerability check run on the whole repository.
 
+Every stage runs even when an earlier one fails, so one run shows everything there is to fix. Stages in warn or block mode that fail are listed in one PR comment with what to do about each, the stages that did not run, and a link to the run log.
+
+Lint (G3), the architecture tests (G5) and the tests (G6) run on a fresh machine. Put whatever they need in `commands.setup`, for example `python -m pip install -r requirements.txt ruff pytest import-linter` or `npm ci`; the gate runs it first. `keystone sync` writes `.keystone/ruff.toml` so that `ruff check .` leaves Keystone's own files alone; with another linter, leave the `.keystone` folder out in its settings.
+
+Updating `.keystone/index.md` in a PR is expected and is not reported as a change to the gate's settings. Two PRs that both change code both change the index. Its header carries no content hash and `.keystone/.gitattributes` sets `merge=union` on it, so git keeps both sides' entries instead of stopping on a conflict, and G1 accepts an index that holds the right entries in any order; the next `keystone index` sorts it. Where both branches changed the same entry, G1 reports a stale index and `keystone index` fixes it.
+
+A PR that upgrades Keystone changes the version in the workflow file's first line. The gate then runs the version the PR moves to, and says so in a warning, because the older version would report every regenerated file as stale.
+
 ## Gate modes
 
 | Mode | Effect |

@@ -41,6 +41,7 @@ commands:
   build: ./mvnw -q -DskipTests package
   test: ./mvnw -q test
   lint: ./mvnw -q checkstyle:check
+  # setup: npm ci                 # optional: installs what lint and tests need in the gate
 
 skills:                           # omit to receive all skills for the stack
   - review-my-code
@@ -136,6 +137,7 @@ First line of every generated Markdown file:
 ```
 
 - The hash is SHA-256 of the file content after the header line, with line endings normalised to LF.
+- The docstring index is rebuilt from the repository's code, so its header reads `source: this repository's code · hash: none`. A content hash on the first line would change with every code change and make any two branches conflict there. `.keystone/.gitattributes` sets `merge=union` on the index and its parts, and `keystone check` accepts an index that holds the right entries under the right headings in any order.
 - For file types where an HTML comment is invalid, use that type's comment syntax with the same text.
 - For Python files, append `  # noqa: E501` to the header line so the line-length check does not flag it.
 - For `SKILL.md`, the header goes on the first line after the closing `---` of the frontmatter, because frontmatter must start the file.
@@ -284,7 +286,7 @@ When markers sit in more than one folder and the folders differ in stack, `init`
 
 `init` and `audit` also name code that no stack pack checks, such as `.swift` or `.cs` files, with a count per file type. That code gets the generic rules and the index only.
 
-For a single-project repository `init` fills `commands` from the project's own files (Maven or Gradle wrapper, `package.json` scripts and lockfile, or the stack's standard tools), and `.keystone/repo.md` lists the entry points, shared folders and generated folders it finds. Whatever it cannot work out stays a placeholder such as `<team>`. `keystone check` and `sync` print a `Placeholder:` warning for each `keystone.yaml` value still in angle brackets and each `repo.md` section that still holds template text; the warnings do not fail the check.
+For a single-project repository `init` fills `commands` from the project's own files (Maven or Gradle wrapper, `package.json` scripts and lockfile, or the stack's standard tools), adds `commands.setup` for Python and Node projects, and `.keystone/repo.md` lists the entry points, shared folders and generated folders it finds. Whatever it cannot work out stays a placeholder such as `<team>`. `keystone check` and `sync` print a `Placeholder:` warning for each `keystone.yaml` value still in angle brackets and each `repo.md` section that still holds template text; the warnings do not fail the check.
 
 ### 10.15 Security scan
 
