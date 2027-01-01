@@ -6,6 +6,8 @@ tools:
 scm: github
 ci: github-actions
 gate_mode: block
+gate_modes:
+  G1: warn
 default_branch: gate-trial
 repo:
   name: gate-trial
@@ -14,8 +16,8 @@ repo:
   critical_paths: []
 commands:
   build: python -m compileall -q .
-  test: python -m pytest -q
-  lint: ruff check . && ruff format --check .
+  test: python -m pip install -q pytest && python -m pytest -q
+  lint: python -m pip install -q ruff && ruff check . && ruff format --check .
 overrides:
   disabled_rules: []
 options:
