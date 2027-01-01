@@ -19,7 +19,7 @@ irm https://github.com/balrajsingh165/Keystone/releases/latest/download/install.
 Pin a version the way the whole team does, so everyone runs the same rules:
 
 ```bash
-curl -fsSL https://github.com/balrajsingh165/Keystone/releases/latest/download/install.sh | KEYSTONE_VERSION=v0.6.1 sh
+curl -fsSL https://github.com/balrajsingh165/Keystone/releases/latest/download/install.sh | KEYSTONE_VERSION=v0.6.2 sh
 ```
 
 Check it works with `keystone --version`.
@@ -44,9 +44,9 @@ gh attestation verify keystone-linux-x64 --repo balrajsingh165/Keystone
 **In CI on GitHub Actions:**
 
 ```yaml
-- uses: balrajsingh165/Keystone@v0.6.1
+- uses: balrajsingh165/Keystone@v0.6.2
   with:
-    version: v0.6.1
+    version: v0.6.2
 - run: keystone check
 ```
 

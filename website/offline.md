@@ -90,14 +90,14 @@ If your organisation hosts release files on an internal artifact server, put the
 === "Windows"
 
     ```powershell
-    $env:KEYSTONE_DOWNLOAD_URL = "https://artifacts.example.internal/keystone/v0.6.1"
+    $env:KEYSTONE_DOWNLOAD_URL = "https://artifacts.example.internal/keystone/v0.6.2"
     irm "$env:KEYSTONE_DOWNLOAD_URL/install.ps1" | iex
     ```
 
 === "macOS and Linux"
 
     ```bash
-    export KEYSTONE_DOWNLOAD_URL=https://artifacts.example.internal/keystone/v0.6.1
+    export KEYSTONE_DOWNLOAD_URL=https://artifacts.example.internal/keystone/v0.6.2
     curl -fsSL "$KEYSTONE_DOWNLOAD_URL/install.sh" | sh
     ```
 
