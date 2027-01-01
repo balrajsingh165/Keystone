@@ -12,6 +12,11 @@ Order totals for the gate trial project.
 Work out delivery charges, in whole paise.
 
 - `def delivery_charge(distance_km: int) -> int` — Return the delivery charge in paise for a distance in kilometres.
+## orders/refunds.py
+
+Work out what a refund returns, in whole paise.
+
+- `def refund_amount(paid_paise: int, refund_percent: int) -> int` — Return the refund in paise for a percentage of what was paid, rounded down.
 
 ## orders/totals.py
 
