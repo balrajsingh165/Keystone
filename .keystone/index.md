@@ -7,6 +7,11 @@ Read this before opening source files. Each entry is a public unit with its docs
 
 Order totals for the gate trial project.
 
+## orders/store.py
+
+- `def find_orders(customer)`
+- `def price(amount)`
+
 ## orders/totals.py
 
 Work out what an order costs, in whole paise so no rounding is lost.
