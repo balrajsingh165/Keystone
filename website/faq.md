@@ -43,7 +43,8 @@ Only `propose` and `status`, through `gh`.
 | `Missing: <path>. Run keystone sync.` | Run `keystone sync` and commit |
 | `Stale: <path>. Run keystone sync.` | You changed `keystone.yaml` or `repo.md`, upgraded, or synced with a one-run `--skip`. Run `sync` |
 | `Stale index. Run keystone index.` | Run `keystone index` and commit |
-| GitHub shows a conflict in `.keystone/index.md` | Another PR added an index entry at the same place. GitHub's own merge does not apply the rule in `.keystone/.gitattributes`; git on your machine does. Run `git merge origin/<base branch>` locally, which merges the index without asking, then push |
+| GitHub shows a conflict in `.keystone/index.md` | Another PR added an index entry at the same place. GitHub's own merge does not apply the rule in `.keystone/.gitattributes`; git on your machine does. Run `git merge origin/<base branch>` locally, which merges the index without asking, then push. To stop it happening at all, set [`index.committed: false`](configuration.md#an-index-that-is-not-committed) |
+| `Still in git: .keystone/index.md.` | `index.committed` is `false` but git still tracks the index. Run the `git rm --cached` command the message gives and commit |
 | A local merge stops on a conflict in `.keystone/index.md` | Expected once for a branch that was open when the repository moved to 0.6.1, and whenever both sides changed the same entry. Run `keystone sync`, `git add .keystone` and commit; never resolve the index by hand |
 | `Hand-edited: <path>.` | Revert the edit or run `sync`. Put local context in `.keystone/repo.md` |
 | `.keystone/repo.md refers to <ID>, which cannot be changed locally.` | Remove the locked rule ID from `repo.md` |

@@ -43,7 +43,23 @@ commands:                        # copied into AGENTS.md; the gate runs lint (G3
 | `rules` | no | `org` and `team`: paths to shared team rules files, merged before `.keystone/rules/team.yaml`. See [Team rules](cli.md#team-rules) |
 | `options` | no | `copilot_legacy_instructions`, `cursor_rule_file`: extra pointer files, both `false` by default |
 | `skip` | no | See [Skips and gate](skips-and-gate.md) |
-| `index` | no | `include`, `exclude` (glob patterns), `include_tests` (default `false`), `max_kb` (default 64; above it the index is split by folder) |
+| `index` | no | `include`, `exclude` (glob patterns), `include_tests` (default `false`), `max_kb` (default 64; above it the index is split by folder), `committed` (default `true`; see below) |
+
+### An index that is not committed
+
+By default the docstring index is committed, and the gate fails a PR whose index is out of date. Two PRs that add code at the same place in the index then show a conflict on GitHub, which a local `git merge` resolves. A team that would rather never see that sets:
+
+```yaml
+index:
+  committed: false
+```
+
+- `keystone sync` and `keystone index` still write `.keystone/index.md`, on each machine. `.keystone/.gitignore` keeps it out of commits.
+- The gate no longer checks the index, and a missing or old one is a note from `keystone check`, not a failure.
+- `AGENTS.md` tells the AI tool to run `keystone index` when the file is missing and after a pull.
+- Switching an existing repository: set the option, run `keystone sync`, then `git rm -r --cached --ignore-unmatch .keystone/index.md .keystone/index` and commit. `keystone check` reports the index as `Still in git` until that is done.
+
+The cost: nothing guarantees the index on a developer's machine is current, and a fresh clone has none until `keystone index` runs.
 
 ## Monorepos
 

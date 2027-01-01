@@ -155,7 +155,8 @@ First line of every generated Markdown file:
 | Each hand-written nested `AGENTS.md` is within `MAX_FOLDER_FILE_LINES` | `<file> is <n> lines; a folder file may have <cap>. Move the rest to .keystone/repo.md.` |
 | `.keystone/repo.md` and nested `AGENTS.md` files do not mention a non-overridable rule ID | `<file> refers to <ID>, which cannot be changed locally.` |
 | `.keystone/skills` holds only genuine Keystone skills; in a tool's skill folder the team's own hand-written skills are allowed, but none may use an approved Keystone name without being that skill | `Unapproved skill: <path>.` |
-| `.keystone/index.md` and its parts match the current source, unless `index` is skipped | `Stale index. Run keystone index.` |
+| `.keystone/index.md` and its parts match the current source, unless `index` is skipped or `index.committed` is `false` | `Stale index. Run keystone index.` |
+| With `index.committed: false`, git does not track the index | `Still in git: .keystone/index.md. …` with the `git rm --cached` command to run |
 | Every skip has a reason | `Config error: skip/reason` |
 | Each team rules file exists, is valid and weakens no earlier layer (10.17) | `Config error: <file>: <field>: <problem>` or `Config error: the <layer> rules file weakens <ID> from the <layer> layer: <why>.` |
 
@@ -234,6 +235,7 @@ Exit codes: `0` clean; `1` drift or violation; `2` configuration error; `3` inte
 - Output is `.keystone/index.md`, sorted by path, with the generated header. It is deterministic.
 - Above `index.max_kb` (64 by default), `.keystone/index.md` becomes a table of folders and each folder gets its own part in `.keystone/index/<folder>.md`; a folder still over the limit is split by subfolder, up to four levels. The AI reads the table, then only the part it needs. Parts no longer produced are deleted.
 - `keystone check` fails when the index is stale.
+- `index.committed: false` keeps the index out of git, so it can never conflict between branches. `keystone sync` and `keystone index` still write it on each machine, `.keystone/.gitignore` replaces `.keystone/.gitattributes`, a missing or old index is a note instead of a failure, and the index step in `AGENTS.md` gains: "It is built on each machine: run `keystone index` when it is missing, and again after you pull." The default is `true`.
 
 `keystone audit` enforces CORE-025 on new and changed files (`--base <ref>`; all files without it):
 
