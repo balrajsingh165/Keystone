@@ -41,6 +41,7 @@ commands:
   build: ./mvnw -q -DskipTests package
   test: ./mvnw -q test
   lint: ./mvnw -q checkstyle:check
+  # setup: npm ci                 # optional: installs what lint and tests need in the gate
 
 skills:                           # omit to receive all skills for the stack
   - review-my-code
@@ -284,7 +285,7 @@ When markers sit in more than one folder and the folders differ in stack, `init`
 
 `init` and `audit` also name code that no stack pack checks, such as `.swift` or `.cs` files, with a count per file type. That code gets the generic rules and the index only.
 
-For a single-project repository `init` fills `commands` from the project's own files (Maven or Gradle wrapper, `package.json` scripts and lockfile, or the stack's standard tools), and `.keystone/repo.md` lists the entry points, shared folders and generated folders it finds. Whatever it cannot work out stays a placeholder such as `<team>`. `keystone check` and `sync` print a `Placeholder:` warning for each `keystone.yaml` value still in angle brackets and each `repo.md` section that still holds template text; the warnings do not fail the check.
+For a single-project repository `init` fills `commands` from the project's own files (Maven or Gradle wrapper, `package.json` scripts and lockfile, or the stack's standard tools), adds `commands.setup` for Python and Node projects, and `.keystone/repo.md` lists the entry points, shared folders and generated folders it finds. Whatever it cannot work out stays a placeholder such as `<team>`. `keystone check` and `sync` print a `Placeholder:` warning for each `keystone.yaml` value still in angle brackets and each `repo.md` section that still holds template text; the warnings do not fail the check.
 
 ### 10.15 Security scan
 

@@ -23,6 +23,7 @@ commands:                        # copied into AGENTS.md; the gate runs lint (G3
   build: python -m build
   test: pytest -q
   lint: ruff check .
+  setup: python -m pip install -r requirements.txt ruff pytest import-linter   # optional
 ```
 
 ## Keys
@@ -36,7 +37,7 @@ commands:                        # copied into AGENTS.md; the gate runs lint (G3
 | `gate_modes` | no | Per-stage mode, e.g. `{G4: block}`. See [Skips and gate](skips-and-gate.md) |
 | `default_branch` | yes | |
 | `repo` | yes | `name`, `owner_team`, `criticality`; optional `critical_paths` (need two approvals) |
-| `commands` | yes | `build`, `test`, `lint` |
+| `commands` | yes | `build`, `test`, `lint`; optional `setup`, which the gate runs on a fresh machine before lint, the architecture tests and the tests, to install what they need. `init` fills it in for Python and Node projects |
 | `skills` | no | Omit to get every skill for your stacks. `[]` means the same as omitted |
 | `overrides.disabled_rules` | no | Turn off a Should rule: `- {id: PY-011, reason: "..."}`. Must and locked rules cannot be disabled |
 | `rules` | no | `org` and `team`: paths to shared team rules files, merged before `.keystone/rules/team.yaml`. See [Team rules](cli.md#team-rules) |

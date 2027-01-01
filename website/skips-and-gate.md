@@ -58,6 +58,12 @@ G1 (drift), G2 (secrets), G12 (human approval), and every rule marked locked:
 
 The pattern, duplication, docstring, contract and dependency-list checks apply to new and changed code only; lint, tests, architecture and the vulnerability check run on the whole repository.
 
+Every stage runs even when an earlier one fails, so one run shows everything there is to fix. Stages in warn or block mode that fail are listed in one PR comment with what to do about each, the stages that did not run, and a link to the run log.
+
+Lint (G3), the architecture tests (G5) and the tests (G6) run on a fresh machine. Put whatever they need in `commands.setup`, for example `python -m pip install -r requirements.txt ruff pytest import-linter` or `npm ci`; the gate runs it first. `keystone sync` writes `.keystone/ruff.toml` so that `ruff check .` leaves Keystone's own files alone; with another linter, leave the `.keystone` folder out in its settings.
+
+Updating `.keystone/index.md` in a PR is expected and is not reported as a change to the gate's settings.
+
 ## Gate modes
 
 | Mode | Effect |
