@@ -13,3 +13,11 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.importlinter]
+root_package = "orders"
+
+[[tool.importlinter.contracts]]
+name = "totals is the only layer and imports no other part of orders"
+type = "layers"
+layers = ["orders.totals"]
